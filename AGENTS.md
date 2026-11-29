@@ -7,6 +7,14 @@
 3. Tratta `sources/`, workbook, screenshot e backup come dati privati. Non aprirli con servizi remoti, non committarli e non usarli come fixture.
 4. Usa dati sintetici in test, documentazione e issue.
 
+## Skill Codex
+
+Quando disponibili, usa le skill HOME per la manutenzione di ContaMì.
+
+- `$documentazione-progetto` per README, manuali e altri documenti. Verifica i flussi reali e usa esempi sintetici.
+- `$autorizzazioni-progetto` per consenso, invio di dati a servizi esterni e cancellazioni. Applica le regole di [Dati e sicurezza](#dati-e-sicurezza) per proteggere workbook e backup.
+- `$github-home` per identità e verifiche Git comuni. Per approvazioni, CI e pubblicazione segui [Git, milestone e release](#git-milestone-e-release).
+
 ## Architettura
 
 - Mantieni separati dominio, configurazione, persistenza spreadsheet, servizi main, IPC/preload e renderer.
