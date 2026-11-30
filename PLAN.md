@@ -1761,7 +1761,7 @@ Le correzioni sono accoppiate: aggiornare soltanto il pacchetto radice non rimuo
 **Documentazione da aggiornare:** PLAN con inventario/esiti/limiti e passaggio M44→C44; SECURITY_MODEL con advisory rimossa e residui; README e manuali IT/EN per lo stato di manutenzione; MAP e AGENTS se cambiano struttura, comandi o regole; policy audit solo per eliminare un'eccezione ormai inutile.
 
 **Esito locale — 2026-10-31:** verificati account GitHub `gloutchov`, autore
-`gloutchov@gmail.com`, main remoto e checkpoint C43 su `1890b7e`. Il piano locale
+`48152702+gloutchov@users.noreply.github.com`, main remoto e checkpoint C43 su `1890b7e`. Il piano locale
 `f5bbc90` è integrato con fast-forward; il branch M44 è creato da questa main nel
 worktree isolato `/private/tmp/contami-m44`, senza pubblicazioni intermedie.
 Gli override per consumatore/major figlia risolvono glob **13.0.6→14.0.3**,
@@ -1866,7 +1866,7 @@ richiede controllo e approvazione del nuovo hash prima della propria pubblicazio
 **Documentazione da aggiornare:** PLAN con passaggio M45→C45, esiti e versione/checkpoint; SECURITY_MODEL con risoluzione effettiva degli advisory e rimozione delle eccezioni; README, ISTRUZIONI, INSTRUCTIONS e quick start per la patch e i limiti; MAP, AGENTS e note release per comandi/workflow/configurazione rimossi o cambiati. Conservare come storico gli esiti di audit delle release precedenti.
 
 **Esito locale — 2026-10-31:** account privato `gloutchov` e autore
-`gloutchov@gmail.com` verificati; main remoto `c665e2c` e checkpoint C44 `914d8fd`
+`48152702+gloutchov@users.noreply.github.com` verificati; main remoto `c665e2c` e checkpoint C44 `914d8fd`
 confermati prima di creare `milestone/45-legacy-minimatch-audit` nel worktree isolato
 `/private/tmp/contami-m45`. Versione candidata 1.27.1, nessuna modifica al formato v16
 o al codice finanziario/UI/IPC. [Inventario e motivazioni](documents/dependency-maintenance.md).
@@ -1933,7 +1933,7 @@ modifica soltanto il test e la documentazione; versione e grafo restano 1.27.1 i
 **Chiusura remota verificata — 2026-10-31:** il proprietario ha controllato e
 approvato il nuovo commit `18584fda0e3788ae5e7c0b11a106cc312d2c96ea`, compresa la
 pubblicazione della patch. L'hash è rimasto invariato durante merge fast-forward,
-push, tag e release. Account `gloutchov` e autore `gloutchov@gmail.com` verificati.
+push, tag e release. Account `gloutchov` e autore `48152702+gloutchov@users.noreply.github.com` verificati.
 
 - [CI branch 41240051046](https://github.com/gloutchov/ContaMi/actions/runs/41240051046),
   [CI main 41240638412](https://github.com/gloutchov/ContaMi/actions/runs/41240638412) e
@@ -2051,7 +2051,7 @@ all'integrazione approvata e verificata; la release patch richiede decisione esp
 
 **Chiusura remota verificata — 2026-10-31:** il proprietario ha controllato e
 approvato il commit `a1f13ba0cff33281ca70f516dba834a91d8d687d`, richiedendo anche la
-release 1.27.2. Account privato e autore gloutchov@gmail.com verificati; hash invariato
+release 1.27.2. Account privato e autore 48152702+gloutchov@users.noreply.github.com verificati; hash invariato
 durante push, merge fast-forward, tag e release.
 
 - [CI branch 41245930664](https://github.com/gloutchov/ContaMi/actions/runs/41245930664),
