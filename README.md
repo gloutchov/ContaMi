@@ -8,7 +8,7 @@
 
 [**Sito / Website**](https://contami.glaucosilvestri.it/) · [**Release e checksum / Releases and checksums**](https://github.com/gloutchov/Contami/releases) · [**Avvio rapido / Quick start**](QUICK-START_Desktop.md) · [**Manuale IT**](ISTRUZIONI.md) · [**User manual EN**](INSTRUCTIONS.md)
 
-> **Stato / Status:** alpha funzionante / functional alpha · **1.27.7 — versione sorgente / source version** · **Schema workbook / Workbook schema:** v16 · **Piattaforme / Platforms:** macOS 13+ e Windows x64 · **Licenza / License:** Apache-2.0. Release distribuita / Distributed release: [v1.27.6](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6), con pacchetti e checksum / with packages and checksums.
+> **Stato / Status:** alpha funzionante / functional alpha · **1.27.7 — versione sorgente / source version** · **Schema workbook / Workbook schema:** v16 · **Piattaforme / Platforms:** macOS 13+ e Windows x64 · **Licenza / License:** Apache-2.0. Release distribuita / Distributed release: [v1.27.7](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.7), con pacchetti e checksum / with packages and checksums.
 
 ![Panoramica di ContaMì con dati dimostrativi](docs/assets/panoramica_whi.png)
 
@@ -127,7 +127,7 @@ La versione **1.27.5** aggiorna il runtime a Electron 45.4.1, fissato senza inte
 
 La versione **1.27.6**, [pubblicata il 24/11/2026](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6), raccoglie gli aggiornamenti già integrati nelle PR #163 e #165: dipendenze incluse nel pacchetto (minimatch 11.0.8 e `@isaacs/nonrecursive-glob-match` 1.1.0) e strumenti di build, test e controllo del codice. Electron resta 45.4.1 e lo schema v16. CI e packaging macOS/Windows sono verdi; i sei pacchetti pubblicati sono stati scaricati e verificati contro [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt) e i digest GitHub. [Inventario e verifiche](documents/dependency-maintenance.md#patch-1276--release-cumulativa-di-manutenzione--cumulative-maintenance-release). / Version **1.27.6**, [published on 24 November 2026](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6), collects the updates already integrated in PRs #163 and #165: packaged dependencies (minimatch 11.0.8 and `@isaacs/nonrecursive-glob-match` 1.1.0), plus build, test, and lint tools. Electron stays 45.4.1 and schema stays v16. macOS/Windows CI and packaging passed; all six published packages were downloaded and checked against SHA256SUMS.txt and GitHub digests. See the [inventory and validation](documents/dependency-maintenance.md#patch-1276--release-cumulativa-di-manutenzione--cumulative-maintenance-release).
 
-Il candidato **1.27.7** integra Lucide 1.79.0 e corregge le vulnerabilità nelle dipendenze `glob`, `cross-spawn` e `tar`. Conserva lo schema workbook v16. / The **1.27.7** candidate integrates Lucide 1.79.0 and fixes vulnerabilities in `glob`, `cross-spawn`, and `tar`. It retains workbook schema v16. [Inventario e verifiche / Inventory and validation](documents/dependency-maintenance.md#patch-1277--dependabot-e-audit-npm).
+La versione **1.27.7** integra Lucide 1.79.0 e corregge le vulnerabilità nelle dipendenze `glob`, `cross-spawn` e `tar`. Conserva lo schema workbook v16. / Version **1.27.7** integrates Lucide 1.79.0 and fixes vulnerabilities in `glob`, `cross-spawn`, and `tar`. It retains workbook schema v16. [Inventario e verifiche / Inventory and validation](documents/dependency-maintenance.md#patch-1277--dependabot-e-audit-npm).
 
 ## Documentazione / Documentation
 

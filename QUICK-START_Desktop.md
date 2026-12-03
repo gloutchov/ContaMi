@@ -24,7 +24,7 @@ A fine anno usa **Chiudi anno** e scegli il nuovo file: il precedente resta inta
 
 La versione **1.27.6** è [pubblicata](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) e raccoglie gli aggiornamenti delle dipendenze già integrati, senza nuove funzioni o migrazioni del workbook v16. I pacchetti macOS/Windows e [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt) sono disponibili nella release; verifica il checksum prima dell'installazione.
 
-La sorgente **1.27.7** include una correzione di sicurezza per le dipendenze. Consulta [Releases](https://github.com/gloutchov/ContaMi/releases) per i pacchetti disponibili.
+La release **1.27.7** include correzioni di sicurezza per le dipendenze. I pacchetti macOS e Windows e i checksum sono disponibili su GitHub. [Release v1.27.7](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.7) · [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.7/SHA256SUMS.txt).
 
 ## English
 
@@ -50,7 +50,7 @@ At year-end, use **Close year** and select a new file: the old one remains intac
 
 Version **1.27.6** is [published](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) and collects the dependency updates already integrated, without new features or workbook v16 migrations. The release provides macOS/Windows packages and [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt); verify the checksum before installation.
 
-The **1.27.7** source includes a dependency security fix. Check [Releases](https://github.com/gloutchov/ContaMi/releases) for available packages.
+Release **1.27.7** includes dependency security fixes. GitHub provides macOS and Windows packages and checksums. [Release v1.27.7](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.7) · [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.7/SHA256SUMS.txt).
 
 Versione / Version **1.27.4**: Lucide 1.77.0, Playwright 1.65.1, `@testing-library/user-event` 14.6.13 e concurrently 10.0.7; Electron resta 45.2.3. Dati e schema v16 invariati. Pubblicata come `v1.27.4`. / Lucide 1.77.0, Playwright 1.65.1, `@testing-library/user-event` 14.6.13, and concurrently 10.0.7; Electron stays 45.2.3. Data and schema v16 are unchanged. Published as `v1.27.4`.
 
