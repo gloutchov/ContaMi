@@ -24,6 +24,8 @@ A fine anno usa **Chiudi anno** e scegli il nuovo file: il precedente resta inta
 
 La versione **1.27.6** è [pubblicata](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) e raccoglie gli aggiornamenti delle dipendenze già integrati, senza nuove funzioni o migrazioni del workbook v16. I pacchetti macOS/Windows e [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt) sono disponibili nella release; verifica il checksum prima dell'installazione.
 
+La sorgente **1.27.7** include una correzione di sicurezza per le dipendenze. Consulta [Releases](https://github.com/gloutchov/ContaMi/releases) per i pacchetti disponibili.
+
 ## English
 
 **Requirements:** macOS 13+ (Apple Silicon or Intel) or Windows x64. Excel is not required; Numbers is needed only for the optional `.numbers` copy. The earlier `v1.22.2` release is documented for macOS 12.
@@ -47,6 +49,8 @@ Choose **Current year** or **Full history**, then **Print** or **Save PDF**. Gen
 At year-end, use **Close year** and select a new file: the old one remains intact. Saves keep backups in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
 
 Version **1.27.6** is [published](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) and collects the dependency updates already integrated, without new features or workbook v16 migrations. The release provides macOS/Windows packages and [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt); verify the checksum before installation.
+
+The **1.27.7** source includes a dependency security fix. Check [Releases](https://github.com/gloutchov/ContaMi/releases) for available packages.
 
 Versione / Version **1.27.4**: Lucide 1.77.0, Playwright 1.65.1, `@testing-library/user-event` 14.6.13 e concurrently 10.0.7; Electron resta 45.2.3. Dati e schema v16 invariati. Pubblicata come `v1.27.4`. / Lucide 1.77.0, Playwright 1.65.1, `@testing-library/user-event` 14.6.13, and concurrently 10.0.7; Electron stays 45.2.3. Data and schema v16 are unchanged. Published as `v1.27.4`.
 
