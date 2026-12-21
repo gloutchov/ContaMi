@@ -1,10 +1,14 @@
 # ContaMì — Modello di sicurezza / Security model
 
-Versione del documento / Document version: 2026-12-03 · Applicazione / Application: 1.27.7
+Versione del documento / Document version: 2026-12-21 · Applicazione / Application: 1.28.0
 
 **Policy audit corrente — 22/11/2026:** l’eccezione temporanea per `GHSA-fc5q-39xc-vjpf` è rimossa. GitHub ha ritirato l’advisory il 18/11/2026 alle 15:38 UTC come «not a security issue». `npm run audit:ci` esegue e mostra l’audit completo, con soglia info; termina con successo solo se il report non contiene finding. `scripts/dependency-audit-policy.json` conserva soltanto `schemaVersion` 1. Qualsiasi advisory, una chiave `temporaryException` residua, un report incoerente o un errore del registry bloccano il gate. Le dichiarazioni di audit zero e di eccezioni nelle sezioni storiche descrivono le verifiche di quelle date. [Policy corrente e resoconto della rimozione](documents/dependency-maintenance.md).
 
 **Current audit policy — 22 November 2026:** the temporary exception for `GHSA-fc5q-39xc-vjpf` is removed. GitHub withdrew the advisory on 18 November 2026 at 15:38 UTC as “not a security issue”. `npm run audit:ci` runs and displays the complete audit at the info threshold; it succeeds only when the report contains no findings. `scripts/dependency-audit-policy.json` keeps only schemaVersion 1. Any advisory, a leftover `temporaryException`, an inconsistent report or a registry error blocks the gate. Historical zero-audit and exception statements describe the checks made on those dates. [Current policy and removal record](documents/dependency-maintenance.md).
+
+**M48, 21/12/2026.** Il lockfile della versione 1.28.0 aggiorna le copie di `semver` della toolchain per `GHSA-rfgr-cjwv-66j6`. L’audit completo include queste dipendenze e continua ad applicare la policy senza eccezioni. [Dettagli della correzione](documents/dependency-maintenance.md#m48--aggiornamento-semver--semver-update).
+
+**M48, 21 December 2026.** The 1.28.0 lockfile updates the toolchain copies of `semver` for `GHSA-rfgr-cjwv-66j6`. The full audit includes these dependencies and continues to enforce the exception-free policy. [Remediation details](documents/dependency-maintenance.md#m48--aggiornamento-semver--semver-update).
 
 ## Italiano
 

@@ -1,7 +1,7 @@
 {
   "name": "contami",
   "productName": "ContaMì",
-  "version": "1.27.7",
+  "version": "1.28.0",
   "description": "Finanze personali local-first con un foglio di calcolo come fonte dati durevole.",
   "license": "Apache-2.0",
   "author": "ContaMì contributors",
@@ -115,7 +115,10 @@
     "temp": "$temp",
     "minimatch@9 || 10": "^11.0.3",
     "glob@7 || 8 || 9 || 10 || 11 || 12 || 13": "^14.0.7",
-    "cross-spawn": "^7.1.0"
+    "cross-spawn": "^7.1.0",
+    "app-builder-lib": {
+      "semver@~7.7.3": "^7.8.6"
+    }
   },
   "devDependencies": {
     "@electron/asar": "^4.3.4",
