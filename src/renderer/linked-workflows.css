@@ -204,6 +204,40 @@
 .section-heading h2 { margin: 0; font-size: 17px; }
 .section-heading strong { color: var(--navy-2); font-size: 13px; }
 .component-card { border-color: color-mix(in srgb, var(--mint) 42%, var(--border)); background: color-mix(in srgb, var(--mint-soft) 28%, var(--surface)); }
+.closed-positions-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 36px;
+  margin: 0 0 10px auto;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.closed-positions-filter input { width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: var(--chart-net-worth); cursor: pointer; }
+.investment-card-closed {
+  --background: #102832;
+  --surface-solid: #163440;
+  --text: #e9f5f1;
+  --muted: #a7bdc3;
+  --border: #2b4a55;
+  --mint-soft: #123f3c;
+  --navy-2: var(--mint);
+  color-scheme: dark;
+  color: var(--text);
+  border-color: var(--border);
+  background: #0a2029;
+}
+:root[data-theme="dark"] .investment-card-closed { background: #06161e; }
+.pension-compartment-closed {
+  --closed-compartment-surface: #e0ebe9;
+  background: var(--closed-compartment-surface);
+  border-color: var(--border);
+}
+:root:not([data-theme="dark"]) .pension-compartment-closed { --muted: #4e656d; --coral: #a74737; }
+:root[data-theme="dark"] .pension-compartment-closed { --closed-compartment-surface: #091d26; }
+.data-table .pension-compartment-closed > td { background: var(--closed-compartment-surface); }
 .pension-group { margin: 22px 0 30px; }
 .pension-collector-card { padding: 21px; border-color: color-mix(in srgb, var(--gold) 48%, var(--border)); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 9%, var(--surface)), var(--surface)); }
 .pension-collector-summary { display: flex; align-items: end; justify-content: space-between; gap: 20px; }

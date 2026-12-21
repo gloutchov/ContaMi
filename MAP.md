@@ -163,8 +163,8 @@ ContaMì/
 │   │   ├── views/                      # dashboard e liste tematiche lazy-loaded
 │   │   │   ├── OverviewView.tsx     # patrimonio totale/al netto immobili, liquidità e saldo Casse
 │   │   │   ├── TransactionsView.tsx # saldi filtrati puri e riepiloghi ad oggi separati tra conti e Casse
-│   │   │   ├── InvestmentsView.tsx  # portafoglio, risultato complessivo, quote e rendimenti
-│   │   │   ├── PensionsView.tsx     # pensioni/comparti, dettagli, CRUD e accesso ai report
+│   │   │   ├── InvestmentsView.tsx  # portafoglio, quote, rendimenti e visibilità degli investimenti chiusi
+│   │   │   ├── PensionsView.tsx     # fondi, dettagli, report e visibilità dei comparti chiusi
 │   │   │   └── VehiclesView.tsx     # dashboard automobili, confronto e registrazioni
 │   │   ├── App.tsx                     # orchestrazione UI e stato applicativo
 │   │   ├── main.tsx                    # entry point React
@@ -193,6 +193,7 @@ ContaMì/
 │   │   ├── accessibility.spec.ts       # IT/EN, chiaro/scuro, focus e layout a 1080 px
 │   │   ├── cash-registers.spec.ts      # Casse, trasferimenti, KPI separati e indicatori di perdita
 │   │   ├── property-reports.spec.ts    # report immobili IT/EN, chiaro/scuro, periodo e azioni
+│   │   ├── closed-positions.spec.ts    # visibilità di investimenti e comparti chiusi, IT/EN e chiaro/scuro
 │   │   ├── shared-linked-entries.spec.ts # spese Immobili/Automobile divise a metà e record collegati
 │   │   └── vehicle-installments.spec.ts # creazione, modifica e riapertura finanziamento Automobile
 │   ├── landing/

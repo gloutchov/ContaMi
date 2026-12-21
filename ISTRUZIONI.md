@@ -193,6 +193,8 @@ Quando apri un workbook esistente, ContaMì riconcilia automaticamente i movimen
 
 ContaMì è uno strumento di registrazione, non fornisce consulenza finanziaria né quotazioni di mercato.
 
+Disattiva **Mostra investimenti chiusi** per nascondere le schede chiuse. Riattiva la casella per ritrovarle con lo sfondo scuro e l’azione **Riapri**. La scelta resta attiva mentre navighi nell’app. All’avvio le schede chiuse sono visibili.
+
 ### Report investimenti
 
 Nella pagina **Investimenti**, scegli **Report investimenti** per tutte le posizioni non pensionistiche; nel dettaglio di una posizione, usa lo stesso pulsante per quella posizione. Seleziona **Anno corrente** (i mesi dell'anno attivo del workbook) o **Intera storia** (anni), poi **Stampa** oppure **Salva PDF**. La stampa usa il dialogo del sistema; per il PDF scegli la destinazione con un dialogo nativo. Se annulli il dialogo, puoi riprovare dalla stessa modale. Il report non modifica il workbook e non viene aggiunto ai backup.
@@ -211,6 +213,8 @@ La sezione **Pensione integrativa** è separata dagli altri investimenti e usa d
 Il riquadro della pensione mostra il totale dei comparti attivi senza duplicazioni. La pagina, il raccoglitore, le schede dei comparti e i relativi dettagli mostrano anche Capitale iniziale investito, Versamenti successivi, Liquidazioni totali e Saldo investito/liquidato; il raccoglitore somma soltanto i comparti attivi. Il valore diventa rosso quando è inferiore alla somma del capitale netto investito nei comparti attivi. Ogni comparto conserva valutazioni, versamenti, liquidazioni e Correzioni: queste ultime sono disponibili nel blocco del comparto, non generano Transazioni e modificano soltanto i riepiloghi. Una freccia accanto al valore del comparto confronta le ultime due rilevazioni. La modale consente di filtrare le registrazioni insieme per descrizione e mese e mostra i relativi parziali. Versamenti e Liquidazioni reali, una tantum o periodici, mantengono una sola Transazione collegata con effetto di cassa coerente. Il controvalore include i movimenti confermati, usa le valutazioni come nuovo riferimento e il raccoglitore aggrega le stesse serie senza duplicarle.
 
 I grafici mensili e annuali seguono le stesse regole degli investimenti. Ogni comparto e raccoglitore mostra anche il **Risultato complessivo**, distinto dal rendimento del periodo. Per il raccoglitore, ContaMì aggrega prima valori e flussi dei comparti applicabili al periodo e calcola poi la percentuale: non somma né media i rendimenti. Se i comparti usano valute diverse e non esiste un tasso di conversione, il rendimento aggregato non viene mostrato ma restano disponibili quelli individuali.
+
+Disattiva **Mostra comparti chiusi** per nascondere i comparti chiusi dalla pagina e dalla tabella nel dettaglio di ciascun fondo. Riattiva la casella per ritrovarli con uno sfondo più scuro. La scelta resta attiva mentre navighi nell’app. All’avvio i comparti chiusi sono visibili.
 
 ### Report pensione integrativa
 

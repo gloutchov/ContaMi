@@ -180,6 +180,8 @@ When an existing workbook is opened, ContaMì automatically reconciles asset mov
 
 ContaMì is a record-keeping tool. It does not provide financial advice or market prices.
 
+Turn off **Show closed investments** to hide closed cards. Turn it back on to see their dark backgrounds and use **Reopen**. Your choice stays in effect as you navigate the app. Closed cards are visible at launch.
+
 ### Investment reports
 
 On the **Investments** page, choose **Investment report** for all non-pension positions; in a position’s details, use the same action for that position alone. Select **Current year** (the months of the workbook's active year) or **Full history** (years), then **Print** or **Save PDF**. Printing uses the system dialog, while PDF export uses a native destination dialog. If you cancel the dialog, you can retry from the same modal. The report does not change the workbook or join its backups.
@@ -198,6 +200,8 @@ The **Private pension** section is separate from other investments and uses two 
 The pension card totals its active compartments without duplication. The page, collector, compartment cards, and their details also show Initial invested capital, Subsequent contributions, Total liquidations, and Invested/liquidated balance; collectors sum active compartments only. Its value turns red when it is below the total net capital invested in active compartments. Every compartment card also offers Correction, which creates no Transaction and changes only those summaries, plus an arrow comparing its latest two valuations. Each compartment dialog filters records together by description and month and shows the matching subtotals. One-off and recurring real Contributions and Liquidations each keep exactly one linked Transaction with the correct cash effect. Countervalue includes confirmed movements, with each valuation establishing a new reference value; the collector aggregates those compartment series without duplication.
 
 Monthly and annual return charts follow the same rules as investments. Each compartment and collector also shows an **Overall result** separately from the period return. For a pension collector, ContaMì aggregates the values and flows of compartments applicable to each period before calculating the percentage; it never adds or arithmetically averages child returns. If compartments use different currencies and no conversion rate exists, the aggregate return is hidden while individual returns remain available.
+
+Turn off **Show closed compartments** to hide closed compartments from the page and from each fund’s detail table. Turn it back on to see them with a darker background. Your choice stays in effect as you navigate the app. Closed compartments are visible at launch.
 
 ### Private pension reports
 

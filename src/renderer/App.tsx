@@ -85,6 +85,8 @@ function warningKey(code: string | undefined): TranslationKey | undefined {
 
 export default function App() {
   const [view, setView] = useState<AppView>("overview");
+  const [showClosedInvestments, setShowClosedInvestments] = useState(true);
+  const [showClosedCompartments, setShowClosedCompartments] = useState(true);
   const [settings, setSettings] = useState<AppSettings>({ language: "system", theme: "system", workbookFormat: "excel" });
   const [capabilities, setCapabilities] = useState<SystemCapabilities>(defaultCapabilities);
   const [snapshot, setSnapshot] = useState<FinanceSnapshot>();
@@ -224,13 +226,13 @@ export default function App() {
       case "transactions": return <TransactionsView data={snapshot.data} onSave={execute} />;
       case "properties": return <PropertiesView data={snapshot.data} onSave={execute} onGenerateReport={generatePropertyReport} />;
       case "vehicles": return <VehiclesView data={snapshot.data} onSave={execute} />;
-      case "investments": return <InvestmentsView data={snapshot.data} onSave={execute} onGenerateReport={generateInvestmentReport} />;
-      case "pensions": return <PensionsView data={snapshot.data} onSave={execute} onGenerateReport={generatePensionReport} />;
+      case "investments": return <InvestmentsView data={snapshot.data} onSave={execute} onGenerateReport={generateInvestmentReport} showClosed={showClosedInvestments} onShowClosedChange={setShowClosedInvestments} />;
+      case "pensions": return <PensionsView data={snapshot.data} onSave={execute} onGenerateReport={generatePensionReport} showClosed={showClosedCompartments} onShowClosedChange={setShowClosedCompartments} />;
       case "recurring": return <RecurringView data={snapshot.data} onSave={execute} />;
       case "shared": return <SharedExpensesView data={snapshot.data} onSave={execute} />;
       case "settings": return <SettingsView settings={settings} capabilities={capabilities} snapshot={snapshot} onUpdate={updateSettings} onCreate={createWorkbook} onOpen={openWorkbook} onReveal={reveal} onRollover={rollover} onGenerateImportTemplate={generateImportTemplate} onPreviewImport={previewImport} onConfirmImport={confirmImport} onDiscardImport={discardImport} onSave={execute} />;
     }
-  }, [snapshot, view, createWorkbook, openWorkbook, execute, settings, capabilities, updateSettings, reveal, rollover, generateImportTemplate, previewImport, confirmImport, discardImport, generatePropertyReport, generateInvestmentReport, generatePensionReport]);
+  }, [snapshot, view, createWorkbook, openWorkbook, execute, settings, capabilities, updateSettings, reveal, rollover, generateImportTemplate, previewImport, confirmImport, discardImport, generatePropertyReport, generateInvestmentReport, generatePensionReport, showClosedInvestments, showClosedCompartments]);
 
   if (!snapshot) return <ThemeProvider theme={settings.theme} capabilities={capabilities}><div className="splash"><div><img src={logo} alt="ContaMì" /><p>{translations[language].loading}</p></div></div></ThemeProvider>;
 
