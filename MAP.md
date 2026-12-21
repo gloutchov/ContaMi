@@ -15,10 +15,10 @@ ContaMì/
 │   ├── icon.png                       # icona RGBA canonica per macOS, UI e landing
 │   └── logo.png                       # logo GitHub e riferimento visivo / brand logo
 ├── docs/
-│   ├── assets/                        # icona, screenshot sintetico del README e demo MP4 IT/EN
+│   ├── assets/                        # icona, screenshot sintetici IT/EN e demo MP4 IT/EN
 │   ├── app.js                         # dizionari landing IT/EN, lingua, link manuale e media tema/lingua
 │   ├── CNAME                          # dominio pubblico personalizzato contami.glaucosilvestri.it
-│   ├── index.html                     # landing: Novità, principi nella panoramica, URL canonico e CSP
+│   ├── index.html                     # landing: Novità, panoramica, funzionalità con report e configurazione, URL canonico e CSP
 │   ├── styles.css                     # layout editoriale e Novità responsive, chiaro/scuro e reduced motion
 │   └── .nojekyll                      # pubblicazione statica GitHub Pages da main + /docs
 ├── documents/
@@ -197,7 +197,7 @@ ContaMì/
 │   │   ├── shared-linked-entries.spec.ts # spese Immobili/Automobile divise a metà e record collegati
 │   │   └── vehicle-installments.spec.ts # creazione, modifica e riapertura finanziamento Automobile
 │   ├── landing/
-│   │   └── landing.spec.ts             # IT/EN, temi, demo video, focus e mobile della landing
+│   │   └── landing.spec.ts             # IT/EN, temi, Novità e report, demo video, focus e mobile
 │   ├── integration/
 │   │   ├── dependencyAuditGate.test.mjs # gate npm reale: pulito, eccezione, nuovi avvisi, runtime, scadenza ed errori
 │   │   ├── legacyDependencyCompatibility.test.mjs # API archive, ExcelJS streaming, Universal e cleanup temp

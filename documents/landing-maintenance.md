@@ -8,6 +8,7 @@ Static, bilingual site for ContaMì, publicly available only through the canonic
 - MP4 demonstrations are generated from the local GIF capture sources, use H.264 at 1280 px and are loaded with `preload="none"`.
 - Source GIF files remain local and are ignored by Git because they are large production sources rather than deployable assets.
 - Every capture must use synthetic data and must be reviewed for financial values, names and workbook paths before commit.
+- The screenshots of closed investments and pension compartments use the renderer's synthetic demo data. Their Italian and English variants show the app in light mode to make the darkened cards visible even when the website uses its dark theme.
 
 The shared brand icon has one canonical source: `assets/icon.png`. It must remain an 8-bit RGBA PNG with fully transparent corners. `docs/assets/contami-icon.png` is a byte-identical public copy, while the macOS application and DMG packaging also use the canonical source. Run `npm run test:landing` after changing either file; the validation rejects opaque corners or copies that have drifted apart.
 

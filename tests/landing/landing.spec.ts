@@ -81,6 +81,37 @@ test("landing detects Italian, follows dark mode, and loads localized media", as
   await context.close();
 });
 
+test("shows localized closed-position screenshots and keeps reports before settings", async ({ browser }) => {
+  const { context, page, consoleErrors, remoteRequests } = await openLanding(browser, { locale: "en-US", colorScheme: "light" });
+  const news = page.locator("#news");
+  await page.getByRole("link", { name: "What's new" }).click();
+  await expect(news).toContainText("Closed investments and private pension compartments have a darker background.");
+  await expect(news).toContainText("hide closed positions or show them again");
+  await expect(page.locator("#features > #reports + #feature-settings:last-child")).toHaveCount(1);
+  await expect(page.locator("#features .feature-index").getByRole("link").nth(8)).toHaveAttribute("href", "#reports");
+  await expect(page.locator("#features .feature-index").getByRole("link").last()).toHaveAttribute("href", "#feature-settings");
+
+  const screenshots = news.getByRole("img");
+  const loadedWidths = () => screenshots.evaluateAll((images: HTMLImageElement[]) => images.map((image) => image.naturalWidth));
+  await expect(screenshots.nth(0)).toHaveAttribute("src", /investimenti-chiusi_whi_english\.png$/);
+  await expect(screenshots.nth(1)).toHaveAttribute("src", /comparti-chiusi_whi_english\.png$/);
+  await screenshots.last().scrollIntoViewIfNeeded();
+  await expect.poll(loadedWidths).toEqual([420, 420]);
+
+  await page.getByRole("button", { name: "IT" }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("link", { name: "Novità" }).click();
+  await expect(news).toContainText("puoi nasconderli o mostrarli di nuovo");
+  await expect(screenshots.nth(0)).toHaveAttribute("src", /investimenti-chiusi_whi\.png$/);
+  await expect(screenshots.nth(1)).toHaveAttribute("src", /comparti-chiusi_whi\.png$/);
+  await expect(screenshots.nth(1)).toHaveAttribute("alt", /comparto chiuso/);
+  await screenshots.last().scrollIntoViewIfNeeded();
+  await expect.poll(loadedWidths).toEqual([420, 420]);
+  expect(consoleErrors).toEqual([]);
+  expect(remoteRequests).toEqual([]);
+  await context.close();
+});
+
 test("local demonstrations play and starting another pauses the previous one", async ({ browser }) => {
   const { context, page, consoleErrors, remoteRequests } = await openLanding(browser, { locale: "en-US", colorScheme: "light" });
   const overview = page.locator('video[data-media-key="panoramica"]');

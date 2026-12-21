@@ -7,7 +7,7 @@ const translations = {
       description: "ContaMì is a free, open-source, local-first desktop app for managing personal finances in a durable spreadsheet.",
     },
     accessibility: { skip: "Skip to content" },
-    nav: { label: "Primary navigation", reports: "What's new", overview: "Overview", features: "Features", technical: "Technical", download: "Download" },
+    nav: { label: "Primary navigation", news: "What's new", overview: "Overview", features: "Features", technical: "Technical", download: "Download" },
     language: { label: "Language" },
     hero: {
       eyebrow: "Local-first desktop app",
@@ -38,12 +38,18 @@ const translations = {
       freeTitle: "Free to use", freeBody: "No subscriptions, paid accounts or hidden services.",
       privateTitle: "Private", privateBody: "No cloud, advertising, analytics or telemetry.",
     },
+    news: {
+      title: "Closed positions are easier to spot.",
+      intro: "Closed investments and private pension compartments have a darker background. Each section has its own checkbox to hide closed positions or show them again.",
+      investmentsAlt: "A closed investment card with a dark background",
+      pensionAlt: "A closed private pension compartment card with a darker background",
+    },
     reports: {
-      eyebrow: "What's new", title: "Your finances, ready to report.",
-      intro: "New investment and private pension reports join the existing property report. Choose the current year or full history, then print or save a PDF.",
+      title: "Your finances, ready to report.",
+      intro: "Prepare reports for investments, private pension and properties. Choose the current year or full history, then print or save a PDF.",
       investmentsTitle: "Investments", investmentsBody: "Invested capital, current value, overall result and returns over time, with charts and detail.",
       pensionTitle: "Private pension", pensionBody: "Funds and compartments, cash flows and currency-separated totals, with charts and no double counting.",
-      propertiesTitle: "Properties", propertiesBody: "Income, expenses, consumption, forecasts and owners’ shares in the existing property report.",
+      propertiesTitle: "Properties", propertiesBody: "Income, expenses, consumption, forecasts and owners’ shares in the property report.",
       note: "Reports are generated locally and leave your workbook unchanged.",
     },
     overview: {
@@ -58,7 +64,7 @@ const translations = {
     },
     featureNames: {
       overview: "Overview", transactions: "Transactions", properties: "Properties", vehicles: "Vehicles", investments: "Investments",
-      pension: "Private pension", recurring: "Recurring items", shared: "Shared expenses", settings: "Settings & import",
+      pension: "Private pension", recurring: "Recurring items", shared: "Shared expenses", reports: "Printable reports", settings: "Settings & import",
     },
     chapters: {
       overview: { eyebrow: "Your starting point", title: "A complete overview, without losing the details.", body: "Net worth, liquidity, cash registers, properties, investments, pensions and recurring commitments stay visible and reconcilable." },
@@ -92,7 +98,7 @@ const translations = {
       description: "ContaMì è un’app desktop gratuita, open source e local-first per gestire le finanze personali in un foglio di calcolo durevole.",
     },
     accessibility: { skip: "Vai al contenuto" },
-    nav: { label: "Navigazione principale", reports: "Novità", overview: "Panoramica", features: "Funzionalità", technical: "Tecnologia", download: "Download" },
+    nav: { label: "Navigazione principale", news: "Novità", overview: "Panoramica", features: "Funzionalità", technical: "Tecnologia", download: "Download" },
     language: { label: "Lingua" },
     hero: {
       eyebrow: "App desktop local-first",
@@ -123,12 +129,18 @@ const translations = {
       freeTitle: "Gratis da usare", freeBody: "Nessun abbonamento, account a pagamento o servizio nascosto.",
       privateTitle: "Privata", privateBody: "Nessun cloud, pubblicità, analytics o telemetria.",
     },
+    news: {
+      title: "Riconosci subito le posizioni chiuse.",
+      intro: "Gli investimenti e i comparti della pensione integrativa hanno uno sfondo più scuro quando vengono chiusi. In ciascuna sezione puoi nasconderli o mostrarli di nuovo con l’apposita casella.",
+      investmentsAlt: "Scheda di un investimento chiuso con sfondo scuro",
+      pensionAlt: "Scheda di un comparto chiuso della pensione integrativa con sfondo più scuro",
+    },
     reports: {
-      eyebrow: "Novità", title: "Le tue finanze, pronte per un report.",
-      intro: "I nuovi report di investimenti e pensione integrativa si affiancano a quello degli immobili già disponibile. Scegli l’anno corrente o l’intera storia, poi stampa o salva un PDF.",
+      title: "Le tue finanze, pronte per un report.",
+      intro: "Prepara report per investimenti, pensione integrativa e immobili. Scegli l’anno corrente o l’intera storia, poi stampa o salva un PDF.",
       investmentsTitle: "Investimenti", investmentsBody: "Capitale investito, controvalore, risultato complessivo e rendimenti nel tempo, con grafici e dettaglio.",
       pensionTitle: "Pensione integrativa", pensionBody: "Fondi e comparti, flussi e totali separati per valuta, con grafici e senza doppi conteggi.",
-      propertiesTitle: "Immobili", propertiesBody: "Entrate, uscite, consumi, previsioni e quote dei proprietari nel report già disponibile.",
+      propertiesTitle: "Immobili", propertiesBody: "Entrate, uscite, consumi, previsioni e quote dei proprietari nel report degli immobili.",
       note: "I report sono generati localmente e non modificano il workbook.",
     },
     overview: {
@@ -143,7 +155,7 @@ const translations = {
     },
     featureNames: {
       overview: "Panoramica", transactions: "Transazioni", properties: "Immobili", vehicles: "Automobile", investments: "Investimenti",
-      pension: "Pensione Integrativa", recurring: "Ricorrenze", shared: "Spese condivise", settings: "Impostazioni e import",
+      pension: "Pensione Integrativa", recurring: "Ricorrenze", shared: "Spese condivise", reports: "Report stampabili", settings: "Impostazioni e import",
     },
     chapters: {
       overview: { eyebrow: "Il punto di partenza", title: "Un quadro completo, senza perdere i dettagli.", body: "Patrimonio netto, liquidità, Casse, immobili, investimenti, pensioni e impegni periodici restano visibili e riconciliabili." },
@@ -202,9 +214,8 @@ function getValue(dictionary, path) {
   return path.split(".").reduce((value, key) => value?.[key], dictionary);
 }
 
-function mediaPaths(key, language = currentLanguage) {
-  const englishSuffix = language === "en" ? "_english" : "";
-  const theme = themeQuery.matches ? "blk" : "whi";
+function mediaPaths(key, theme = themeQuery.matches ? "blk" : "whi") {
+  const englishSuffix = currentLanguage === "en" ? "_english" : "";
   return {
     poster: `./assets/${key}_${theme}${englishSuffix}.png`,
     video: `./assets/${key}${englishSuffix}.mp4`,
@@ -213,7 +224,7 @@ function mediaPaths(key, language = currentLanguage) {
 
 function updateMedia() {
   document.querySelectorAll("[data-media-key]").forEach((element) => {
-    const paths = mediaPaths(element.dataset.mediaKey);
+    const paths = mediaPaths(element.dataset.mediaKey, element.dataset.mediaTheme);
     if (element instanceof HTMLVideoElement) {
       const wasPlaying = !element.paused;
       element.pause();

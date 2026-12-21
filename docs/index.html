@@ -42,7 +42,7 @@
         </a>
 
         <nav class="primary-nav" data-i18n-aria="nav.label" aria-label="Primary navigation">
-          <a href="#reports" data-i18n="nav.reports">What's new</a>
+          <a href="#news" data-i18n="nav.news">What's new</a>
           <a href="#overview" data-i18n="nav.overview">Overview</a>
           <a href="#features" data-i18n="nav.features">Features</a>
           <a href="#technical" data-i18n="nav.technical">Technical</a>
@@ -128,34 +128,26 @@
         </div>
       </section>
 
-      <section class="report-news section-narrow reveal" id="reports" aria-labelledby="reports-title">
-        <div class="report-news-heading">
+      <section class="feature-callout section-narrow reveal" id="news" aria-labelledby="news-title">
+        <div class="feature-callout-heading">
           <div>
-            <p class="eyebrow" data-i18n="reports.eyebrow">What's new</p>
-            <h2 id="reports-title" data-i18n="reports.title">Your finances, ready to report.</h2>
+            <p class="eyebrow" data-i18n="nav.news">What's new</p>
+            <h2 id="news-title" data-i18n="news.title">Closed positions are easier to spot.</h2>
           </div>
-          <p data-i18n="reports.intro">
-            New investment and private pension reports join the existing property report. Choose the current year or full history, then print or save a PDF.
+          <p data-i18n="news.intro">
+            Closed investments and private pension compartments have a darker background. Each section has its own checkbox to hide closed positions or show them again.
           </p>
         </div>
-        <div class="report-news-list">
-          <article>
-            <span class="report-news-marker" aria-hidden="true">01 / PDF</span>
-            <h3 data-i18n="reports.investmentsTitle">Investments</h3>
-            <p data-i18n="reports.investmentsBody">Invested capital, current value, overall result and returns over time, with charts and detail.</p>
-          </article>
-          <article>
-            <span class="report-news-marker" aria-hidden="true">02 / PDF</span>
-            <h3 data-i18n="reports.pensionTitle">Private pension</h3>
-            <p data-i18n="reports.pensionBody">Funds and compartments, cash flows and currency-separated totals, with charts and no double counting.</p>
-          </article>
-          <article>
-            <span class="report-news-marker" aria-hidden="true">03 / PDF</span>
-            <h3 data-i18n="reports.propertiesTitle">Properties</h3>
-            <p data-i18n="reports.propertiesBody">Income, expenses, consumption, forecasts and owners’ shares in the existing property report.</p>
-          </article>
+        <div class="news-screenshots">
+          <figure>
+            <img src="./assets/investimenti-chiusi_whi_english.png" data-media-key="investimenti-chiusi" data-media-theme="whi" data-i18n-alt="news.investmentsAlt" alt="A closed investment card with a dark background" width="420" height="231" loading="lazy" decoding="async" />
+            <figcaption data-i18n="featureNames.investments">Investments</figcaption>
+          </figure>
+          <figure>
+            <img src="./assets/comparti-chiusi_whi_english.png" data-media-key="comparti-chiusi" data-media-theme="whi" data-i18n-alt="news.pensionAlt" alt="A closed private pension compartment card with a darker background" width="420" height="231" loading="lazy" decoding="async" />
+            <figcaption data-i18n="featureNames.pension">Private pension</figcaption>
+          </figure>
         </div>
-        <p class="report-news-note" data-i18n="reports.note">Reports are generated locally and leave your workbook unchanged.</p>
       </section>
 
       <section class="manifesto section" id="overview">
@@ -213,7 +205,8 @@
           <li><a href="#feature-pension"><span>06</span><strong data-i18n="featureNames.pension">Private pension</strong></a></li>
           <li><a href="#feature-recurring"><span>07</span><strong data-i18n="featureNames.recurring">Recurring items</strong></a></li>
           <li><a href="#feature-shared"><span>08</span><strong data-i18n="featureNames.shared">Shared expenses</strong></a></li>
-          <li><a href="#feature-settings"><span>09</span><strong data-i18n="featureNames.settings">Settings & import</strong></a></li>
+          <li><a href="#reports"><span>09</span><strong data-i18n="featureNames.reports">Printable reports</strong></a></li>
+          <li><a href="#feature-settings"><span>10</span><strong data-i18n="featureNames.settings">Settings & import</strong></a></li>
         </ol>
 
         <article class="feature-chapter reveal" id="feature-overview">
@@ -320,9 +313,36 @@
           </figure>
         </article>
 
+        <section class="feature-callout feature-reports reveal" id="reports" aria-labelledby="reports-title">
+          <div class="feature-callout-heading">
+            <div>
+              <p class="eyebrow" data-i18n="featureNames.reports">Printable reports</p>
+              <h3 id="reports-title" data-i18n="reports.title">Your finances, ready to report.</h3>
+            </div>
+            <p data-i18n="reports.intro">
+              Prepare reports for investments, private pension and properties. Choose the current year or full history, then print or save a PDF.
+            </p>
+          </div>
+          <div class="report-list">
+            <article>
+              <h4 data-i18n="reports.investmentsTitle">Investments</h4>
+              <p data-i18n="reports.investmentsBody">Invested capital, current value, overall result and returns over time, with charts and detail.</p>
+            </article>
+            <article>
+              <h4 data-i18n="reports.pensionTitle">Private pension</h4>
+              <p data-i18n="reports.pensionBody">Funds and compartments, cash flows and currency-separated totals, with charts and no double counting.</p>
+            </article>
+            <article>
+              <h4 data-i18n="reports.propertiesTitle">Properties</h4>
+              <p data-i18n="reports.propertiesBody">Income, expenses, consumption, forecasts and owners’ shares in the property report.</p>
+            </article>
+          </div>
+          <p class="report-note" data-i18n="reports.note">Reports are generated locally and leave your workbook unchanged.</p>
+        </section>
+
         <article class="feature-chapter reveal" id="feature-settings">
           <div class="chapter-copy">
-            <span class="chapter-number">09</span>
+            <span class="chapter-number">10</span>
             <p class="eyebrow" data-i18n="chapters.settings.eyebrow">Your setup, portable</p>
             <h3 data-i18n="chapters.settings.title">Configure, import and keep control of the workbook.</h3>
             <p data-i18n="chapters.settings.body">Manage accounts, cash registers and catalogues, generate guided Excel templates and import them with preview, validation and backup.</p>
