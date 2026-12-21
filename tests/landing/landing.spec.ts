@@ -88,6 +88,8 @@ test("shows localized closed-position screenshots and keeps reports before setti
   await expect(news).toContainText("Closed investments and private pension compartments have a darker background.");
   await expect(news).toContainText("hide closed positions or show them again");
   await expect(page.locator("#features > #reports + #feature-settings:last-child")).toHaveCount(1);
+  await expect(page.locator("#reports .chapter-number")).toHaveText("09");
+  await expect(page.locator("#feature-settings .chapter-number")).toHaveText("10");
   await expect(page.locator("#features .feature-index").getByRole("link").nth(8)).toHaveAttribute("href", "#reports");
   await expect(page.locator("#features .feature-index").getByRole("link").last()).toHaveAttribute("href", "#feature-settings");
 
