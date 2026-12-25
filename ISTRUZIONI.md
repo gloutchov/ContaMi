@@ -306,8 +306,12 @@ Non rinominare il foglio o le intestazioni e non aggiungere formule, macro, link
 
 1. Assicurati che il workbook non sia aperto e modificato in un’altra app.
 2. In **Impostazioni** premi **Chiudi anno** e conferma.
-3. Scegli il percorso del file per l’anno successivo.
-4. Conserva e archivia manualmente il file dell’anno precedente: ContaMì non lo elimina né lo sposta.
+3. Scegli un nome libero per il nuovo anno. In modalità Numbers devono essere liberi sia il nome `.numbers` sia quello del relativo sidecar `.contami.xlsx`. Se uno dei nomi è occupato, premi di nuovo **Chiudi anno** e scegli un altro percorso.
+4. Verifica che il nuovo anno sia attivo. Conserva e archivia manualmente il workbook precedente, che resta intatto nel suo percorso.
+
+ContaMì rilegge il nuovo workbook e, in modalità Numbers, riapre e verifica anche la copia Numbers prima di attivare l’anno. Se la preparazione del mirror fallisce, l’anno corrente resta attivo e puoi riprovare con lo stesso nome. Se il passaggio si interrompe dopo la creazione di un file nella cartella scelta, l’anno corrente resta attivo e le nuove copie già create vengono conservate. Per ripetere la chiusura scegli un altro nome. Per esaminare una copia recuperata, usa **Apri foglio esistente** sul nuovo `.xlsx` o sul sidecar `.contami.xlsx`.
+
+La cartella scelta deve supportare i collegamenti fisici per consentire la creazione esclusiva dei file. Se il volume non li supporta, scegli una cartella su un volume compatibile, per esempio APFS su macOS o NTFS su Windows. Un arresto o errore di pulizia può lasciare anche una cartella temporanea nascosta `.contami-rollover-*` accanto ai file.
 
 Il nuovo workbook contiene:
 
@@ -335,7 +339,7 @@ Prima di passare il file al parser Excel, ContaMì controlla la struttura ZIP se
 
 Sono rifiutati prima del parsing archivi troncati, cifrati o ZIP64, voci duplicate, sovrapposte o con percorsi anomali, metadati locali e centrali incoerenti, formati di compressione non supportati, archivi annidati, macro, ActiveX, oggetti incorporati e collegamenti esterni. Il rifiuto non modifica il file e il messaggio non include percorsi o contenuti finanziari.
 
-Prima di sostituire un file esistente, ContaMì crea un backup in `.contami-backups` accanto al `.xlsx` e conserva le ultime 10 copie. La scrittura avviene prima su un file temporaneo, viene riletta e solo dopo sostituisce il file attivo. Il backup viene accettato soltanto se la sua impronta SHA-256 corrisponde alla revisione caricata.
+Prima di sostituire un file esistente, ContaMì crea un backup in `.contami-backups/by-workbook/<identificativo>/<nome-workbook.xlsx>` accanto al workbook e conserva le ultime 10 copie in quella sottocartella. L’identificativo deriva dal nome completo del workbook. I backup precedenti rimangono nella radice di `.contami-backups` e sono esclusi dalla rotazione. La scrittura avviene prima su un file temporaneo, viene riletta e solo dopo sostituisce il file attivo. Il backup viene accettato soltanto se la sua impronta SHA-256 corrisponde alla revisione caricata.
 
 All’apertura e dopo ogni salvataggio ContaMì acquisisce dimensione, data di modifica e impronta SHA-256 del workbook. Prima del commit le ricontrolla due volte, l’ultima immediatamente dopo il backup: anche una modifica esterna che conserva dimensione e timestamp blocca il salvataggio. Durante questa fase viene creato accanto al workbook un piccolo lock cooperativo con identificatori casuali e scadenza di cinque minuti; non contiene percorsi o dati finanziari. Due salvataggi ContaMì sovrapposti non possono quindi sostituire entrambi la stessa revisione. Excel e Numbers non rispettano questo lock: continua a evitare modifiche simultanee.
 

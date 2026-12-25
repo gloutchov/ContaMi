@@ -74,9 +74,9 @@ Lingua e tema seguono il sistema e possono essere cambiati in **Impostazioni**. 
 
 ## Dati, configurazione e privacy / Data, settings, and privacy
 
-`.xlsx` è il formato canonico. La copia `.numbers` è facoltativa e richiede Numbers su macOS; l'app conserva accanto a essa un sidecar `.contami.xlsx` da non eliminare. I salvataggi rileggono il file scritto, controllano le modifiche esterne con SHA-256 e mantengono fino a 10 backup in `.contami-backups`. Il passaggio d'anno crea un nuovo workbook senza cancellare quello precedente.
+`.xlsx` è il formato canonico. La copia `.numbers` è facoltativa e richiede Numbers su macOS; l'app conserva accanto a essa un sidecar `.contami.xlsx` da non eliminare. I salvataggi rileggono il file scritto, controllano le modifiche esterne con SHA-256 e mantengono fino a 10 nuovi backup per workbook in `.contami-backups`, oltre alle copie legacy conservate. Il passaggio d’anno usa nomi liberi e attiva il nuovo workbook solo dopo aver verificato il file Excel e l’eventuale copia Numbers.
 
-`.xlsx` is canonical. The optional `.numbers` copy requires Numbers on macOS and keeps a `.contami.xlsx` sidecar that must not be deleted. Saves reread the written file, detect external edits with SHA-256, and retain up to 10 backups in `.contami-backups`. Year rollover creates a new workbook without deleting the previous one.
+`.xlsx` is canonical. The optional `.numbers` copy requires Numbers on macOS and keeps a `.contami.xlsx` sidecar that must not be deleted. Saves reread the written file, detect external edits with SHA-256, and retain up to 10 new backups per workbook in `.contami-backups`, alongside retained legacy copies. Year rollover uses vacant names and activates the new workbook after verifying the Excel file and any Numbers copy.
 
 ContaMì non richiede account, cloud, telemetria o rete durante l'uso normale. Workbook e PDF non sono cifrati dall'app: proteggili con i permessi del dispositivo, FileVault/BitLocker e backup appropriati. Le preferenze per lingua, tema, formato e percorso del workbook sono in **Impostazioni**; i dettagli dei controlli e dei limiti sono nel [modello di sicurezza](SECURITY_MODEL.md).
 

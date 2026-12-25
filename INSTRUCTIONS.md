@@ -285,8 +285,12 @@ Do not rename sheets or headers and do not add formulas, macros, external links,
 
 1. Ensure another application is not editing the workbook.
 2. In **Settings**, select **Close year** and confirm.
-3. Choose the next-year file location.
-4. Keep and archive the prior file yourself; ContaMì never deletes or moves it.
+3. Choose an unused name for the new year. In Numbers mode, both the `.numbers` name and its `.contami.xlsx` sidecar name must be free. If either name is taken, select **Close year** again and choose another path.
+4. Verify that the new year is active. Keep and archive the prior workbook, which remains intact at its original path.
+
+ContaMì reopens the new workbook and, in Numbers mode, also reopens and verifies the Numbers copy before activating the year. If mirror preparation fails, the current year remains active and you can retry with the same name. If rollover stops after creating a file in the selected folder, the current year remains active and any new copies already created are retained. Choose a different name to retry. To inspect a recovered copy, use **Open existing workbook** on the new `.xlsx` or the `.contami.xlsx` sidecar.
+
+The selected folder must support hard links to create the files exclusively. If the volume lacks support, choose a folder on a compatible volume, such as APFS on macOS or NTFS on Windows. A crash or cleanup error may also leave a hidden `.contami-rollover-*` temporary folder beside the files.
 
 The new workbook contains categories, methods, investment types, the complete tax catalog including archived taxes needed by history, active accounts and cash registers with closing balance as opening balance and still-valid funding associations, active properties/vehicles/investments, latest property and investment valuations, valid active recurring items with the next applicable due date and their rate histories (including changes effective in the new year), and unsettled shared expenses. A vehicle-financing recurrence is carried only together with its active vehicle. It also carries aggregate yearly history plus detailed annual actuals for each property (income, expenses, value, and utilities), investment/compartment (value, contributions, and withdrawals), and vehicle (cost categories, distance, and consumption), plus manual investment Corrections kept separately because annual actuals exclude them.
 
@@ -304,7 +308,7 @@ Before passing a file to the Excel parser, ContaMì checks its ZIP structure wit
 
 Truncated, encrypted, or ZIP64 archives, duplicate or overlapping entries, abnormal paths, inconsistent local/central metadata, unsupported compression, nested archives, macros, ActiveX, embedded objects, and external links are rejected before parsing. Rejection does not modify the file, and its message contains no path or financial content.
 
-Before replacing an existing workbook, ContaMì creates a backup in the adjacent hidden `.contami-backups` folder and retains the latest 10. It first writes and verifies a temporary file, then replaces the active file. A backup is accepted only when its SHA-256 fingerprint matches the loaded revision.
+Before replacing an existing workbook, ContaMì creates a backup in the adjacent `.contami-backups/by-workbook/<identifier>/<workbook-name.xlsx>` folder and retains the latest 10 in that folder. The identifier derives from the full workbook filename. Older-format backups remain at the root of `.contami-backups` and are excluded from rotation. It first writes and verifies a temporary file, then replaces the active file. A backup is accepted only when its SHA-256 fingerprint matches the loaded revision.
 
 On opening and after every save, ContaMì captures the workbook’s size, modification time, and SHA-256 fingerprint. It checks them twice before commit, with the final check immediately after backup; even an external edit that preserves size and timestamp blocks the save. During this phase, a small cooperative lock with random identifiers and a five-minute expiry is created beside the workbook; it contains no path or financial data. Two overlapping ContaMì saves therefore cannot both replace the same revision. Excel and Numbers do not honor this lock, so continue to avoid concurrent edits.
 

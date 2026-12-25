@@ -9,6 +9,7 @@ import { SettingsService } from "../../infrastructure/settings/SettingsService";
 import { ExcelWorkbookRepository } from "../../infrastructure/spreadsheet/ExcelWorkbookRepository";
 import { NumbersMirrorService } from "../../infrastructure/spreadsheet/NumbersMirrorService";
 import { WorkbookRevisionGuard, type WorkbookRevision } from "../../infrastructure/spreadsheet/WorkbookRevisionGuard";
+import { commitYearRollover } from "./commitYearRollover";
 
 function displayPath(settings: AppSettings): string | undefined {
   return settings.workbookFormat === "numbers" ? (settings.numbersMirrorPath ?? settings.workbookPath) : settings.workbookPath;
@@ -32,6 +33,8 @@ export class FinanceFileService {
   private data?: FinanceData;
   private warningCode?: string;
   private revision?: WorkbookRevision;
+  private workbookOperations = 0;
+  private rolloverInProgress = false;
 
   constructor(
     private readonly window: BrowserWindow,
@@ -42,39 +45,41 @@ export class FinanceFileService {
   ) {}
 
   async snapshot(): Promise<FinanceSnapshot> {
-    let settings = await this.settingsService.get();
-    if (!this.data) {
-      if (settings.workbookPath) {
-        try {
-          this.data = await this.loadWorkbook(settings.workbookPath);
-        } catch (error) {
-          if (isMissingFile(error)) {
-            this.data = createEmptyFinanceData();
-            this.revision = undefined;
-            this.warningCode = "WORKBOOK_MISSING";
-            settings = await this.settingsService.update({ workbookPath: undefined, numbersMirrorPath: undefined });
-          } else {
-            const warning = workbookLoadWarning(error);
-            if (!warning) throw error;
-            this.data = undefined;
-            this.revision = undefined;
-            this.warningCode = warning;
+    return this.withWorkbookOperation(async () => {
+      let settings = await this.settingsService.get();
+      if (!this.data) {
+        if (settings.workbookPath) {
+          try {
+            this.data = await this.loadWorkbook(settings.workbookPath);
+          } catch (error) {
+            if (isMissingFile(error)) {
+              this.data = createEmptyFinanceData();
+              this.revision = undefined;
+              this.warningCode = "WORKBOOK_MISSING";
+              settings = await this.settingsService.update({ workbookPath: undefined, numbersMirrorPath: undefined });
+            } else {
+              const warning = workbookLoadWarning(error);
+              if (!warning) throw error;
+              this.data = undefined;
+              this.revision = undefined;
+              this.warningCode = warning;
+            }
           }
         }
+        else this.data = createEmptyFinanceData();
       }
-      else this.data = createEmptyFinanceData();
-    }
-    const snapshotData = this.data ?? createEmptyFinanceData();
-    const workbookConfigured = Boolean(settings.workbookPath && this.data);
-    const shownPath = workbookConfigured ? displayPath(settings) : undefined;
-    return {
-      data: structuredClone(snapshotData),
-      metrics: computeDashboard(snapshotData),
-      workbookConfigured,
-      workbookDisplayName: shownPath ? path.basename(shownPath) : undefined,
-      lastSavedAt: workbookConfigured ? snapshotData.meta.updatedAt : undefined,
-      warningCode: this.warningCode,
-    };
+      const snapshotData = this.data ?? createEmptyFinanceData();
+      const workbookConfigured = Boolean(settings.workbookPath && this.data);
+      const shownPath = workbookConfigured ? displayPath(settings) : undefined;
+      return {
+        data: structuredClone(snapshotData),
+        metrics: computeDashboard(snapshotData),
+        workbookConfigured,
+        workbookDisplayName: shownPath ? path.basename(shownPath) : undefined,
+        lastSavedAt: workbookConfigured ? snapshotData.meta.updatedAt : undefined,
+        warningCode: this.warningCode,
+      };
+    });
   }
 
   async numbersAvailable(): Promise<boolean> {
@@ -82,110 +87,137 @@ export class FinanceFileService {
   }
 
   async dataForReport(): Promise<FinanceData> {
-    const settings = await this.settingsService.get();
-    if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
-    if (!this.data) this.data = await this.loadWorkbook(settings.workbookPath);
-    await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
-    return structuredClone(this.data);
+    return this.withWorkbookOperation(async () => {
+      const settings = await this.settingsService.get();
+      if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
+      if (!this.data) this.data = await this.loadWorkbook(settings.workbookPath);
+      await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
+      return structuredClone(this.data);
+    });
   }
 
   async createWorkbook(format: AppSettings["workbookFormat"]): Promise<WorkbookChoiceResult> {
-    if (format === "numbers" && !(await this.numbersMirror.isAvailable())) throw new Error("NUMBERS_NOT_AVAILABLE");
-    const extension = format === "numbers" ? "numbers" : "xlsx";
-    const result = await dialog.showSaveDialog(this.window, {
-      title: format === "numbers" ? "Create ContaMì Numbers workbook" : "Create ContaMì Excel workbook",
-      defaultPath: `ContaMi-${new Date().getFullYear()}.${extension}`,
-      filters: [{ name: format === "numbers" ? "Apple Numbers" : "Excel Workbook", extensions: [extension] }],
-      properties: ["createDirectory", "showOverwriteConfirmation"],
+    return this.withWorkbookOperation(async () => {
+      if (format === "numbers" && !(await this.numbersMirror.isAvailable())) throw new Error("NUMBERS_NOT_AVAILABLE");
+      const extension = format === "numbers" ? "numbers" : "xlsx";
+      const result = await dialog.showSaveDialog(this.window, {
+        title: format === "numbers" ? "Create ContaMì Numbers workbook" : "Create ContaMì Excel workbook",
+        defaultPath: `ContaMi-${new Date().getFullYear()}.${extension}`,
+        filters: [{ name: format === "numbers" ? "Apple Numbers" : "Excel Workbook", extensions: [extension] }],
+        properties: ["createDirectory", "showOverwriteConfirmation"],
+      });
+      if (result.canceled || !result.filePath) return { canceled: true };
+      const chosenPath = result.filePath.endsWith(`.${extension}`) ? result.filePath : `${result.filePath}.${extension}`;
+      const workbookPath = format === "numbers"
+        ? path.join(path.dirname(chosenPath), `${path.basename(chosenPath, ".numbers")}.contami.xlsx`)
+        : chosenPath;
+      const next = createEmptyFinanceData();
+      const nextRevision = await this.repository.save(workbookPath, next);
+      const mirrorPath = format === "numbers" ? chosenPath : undefined;
+      const nextSettings = await this.settingsService.update({ workbookFormat: format, workbookPath, numbersMirrorPath: mirrorPath });
+      this.data = next;
+      this.revision = nextRevision;
+      this.warningCode = undefined;
+      await this.updateMirror(nextSettings, true);
+      return { canceled: false, path: workbookPath, mirrorPath };
     });
-    if (result.canceled || !result.filePath) return { canceled: true };
-    const chosenPath = result.filePath.endsWith(`.${extension}`) ? result.filePath : `${result.filePath}.${extension}`;
-    const workbookPath = format === "numbers"
-      ? path.join(path.dirname(chosenPath), `${path.basename(chosenPath, ".numbers")}.contami.xlsx`)
-      : chosenPath;
-    const next = createEmptyFinanceData();
-    const nextRevision = await this.repository.save(workbookPath, next);
-    const mirrorPath = format === "numbers" ? chosenPath : undefined;
-    const nextSettings = await this.settingsService.update({ workbookFormat: format, workbookPath, numbersMirrorPath: mirrorPath });
-    this.data = next;
-    this.revision = nextRevision;
-    this.warningCode = undefined;
-    await this.updateMirror(nextSettings, true);
-    return { canceled: false, path: workbookPath, mirrorPath };
   }
 
   async openWorkbook(): Promise<WorkbookChoiceResult> {
-    const result = await dialog.showOpenDialog(this.window, {
-      title: "Open ContaMì workbook",
-      filters: [{ name: "Excel Workbook", extensions: ["xlsx"] }],
-      properties: ["openFile"],
+    return this.withWorkbookOperation(async () => {
+      const result = await dialog.showOpenDialog(this.window, {
+        title: "Open ContaMì workbook",
+        filters: [{ name: "Excel Workbook", extensions: ["xlsx"] }],
+        properties: ["openFile"],
+      });
+      if (result.canceled || !result.filePaths[0]) return { canceled: true };
+      const workbookPath = result.filePaths[0];
+      const loaded = await this.loadWorkbook(workbookPath);
+      this.data = loaded;
+      await this.settingsService.update({ workbookFormat: "excel", workbookPath, numbersMirrorPath: undefined });
+      return { canceled: false, path: workbookPath };
     });
-    if (result.canceled || !result.filePaths[0]) return { canceled: true };
-    const workbookPath = result.filePaths[0];
-    const loaded = await this.loadWorkbook(workbookPath);
-    this.data = loaded;
-    await this.settingsService.update({ workbookFormat: "excel", workbookPath, numbersMirrorPath: undefined });
-    return { canceled: false, path: workbookPath };
   }
 
   async execute(command: FinanceCommand): Promise<FinanceSnapshot> {
-    const settings = await this.settingsService.get();
-    if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
-    if (!this.data) {
-      this.data = await this.loadWorkbook(settings.workbookPath);
-    }
-    await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
-    const next = applyFinanceCommand(this.data, command);
-    this.revision = await this.repository.save(settings.workbookPath, next, this.revision);
-    this.data = next;
-    await this.updateMirror(settings, false);
-    return this.snapshot();
+    return this.withWorkbookOperation(async () => {
+      const settings = await this.settingsService.get();
+      if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
+      if (!this.data) {
+        this.data = await this.loadWorkbook(settings.workbookPath);
+      }
+      await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
+      const next = applyFinanceCommand(this.data, command);
+      this.revision = await this.repository.save(settings.workbookPath, next, this.revision);
+      this.data = next;
+      await this.updateMirror(settings, false);
+      return this.snapshot();
+    });
   }
 
   async applyImport(commands: readonly FinanceCommand[]): Promise<FinanceSnapshot> {
-    if (commands.length < 1 || commands.length > 15_000) throw new Error("IMPORT_PLAN_INVALID");
-    const settings = await this.settingsService.get();
-    if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
-    if (!this.data) {
-      this.data = await this.loadWorkbook(settings.workbookPath);
-    }
-    await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
-    const next = applyFinanceCommands(this.data, commands);
-    this.revision = await this.repository.save(settings.workbookPath, next, this.revision);
-    this.data = next;
-    await this.updateMirror(settings, false);
-    return this.snapshot();
+    return this.withWorkbookOperation(async () => {
+      if (commands.length < 1 || commands.length > 15_000) throw new Error("IMPORT_PLAN_INVALID");
+      const settings = await this.settingsService.get();
+      if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
+      if (!this.data) {
+        this.data = await this.loadWorkbook(settings.workbookPath);
+      }
+      await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
+      const next = applyFinanceCommands(this.data, commands);
+      this.revision = await this.repository.save(settings.workbookPath, next, this.revision);
+      this.data = next;
+      await this.updateMirror(settings, false);
+      return this.snapshot();
+    });
   }
 
   async rollover(): Promise<RolloverResult> {
-    const settings = await this.settingsService.get();
-    if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
-    if (!this.data) {
-      this.data = await this.loadWorkbook(settings.workbookPath);
+    if (this.rolloverInProgress || this.workbookOperations > 0) throw new Error("ROLLOVER_BUSY");
+    this.rolloverInProgress = true;
+    try {
+      const settings = await this.settingsService.get();
+      const sourcePath = settings.workbookPath;
+      if (!sourcePath) throw new Error("WORKBOOK_NOT_CONFIGURED");
+      // A caller can request rollover without first loading a snapshot. Avoid on-open repairs to the archive.
+      const current = this.data && this.revision
+        ? { data: this.data, revision: this.revision }
+        : await this.repository.loadWithUuidRepair(sourcePath, { persistRepairs: false });
+      if (current.revision.path !== sourcePath) throw new Error("WORKBOOK_CHANGED_EXTERNALLY");
+      const nextYear = current.data.meta.activeYear + 1;
+      const extension = settings.workbookFormat === "numbers" ? "numbers" : "xlsx";
+      const result = await dialog.showSaveDialog(this.window, {
+        title: `Create workbook for ${nextYear}`,
+        defaultPath: `ContaMi-${nextYear}.${extension}`,
+        filters: [{ name: settings.workbookFormat === "numbers" ? "Apple Numbers" : "Excel Workbook", extensions: [extension] }],
+        properties: ["createDirectory", "showOverwriteConfirmation"],
+      });
+      if (result.canceled || !result.filePath) return { canceled: true };
+
+      const next = createRolloverFinanceData(current.data, nextYear);
+      const newWorkbookPath = await commitYearRollover({
+        selectedPath: result.filePath,
+        format: settings.workbookFormat,
+        source: current.revision,
+        data: next,
+        repository: this.repository,
+        mirror: this.numbersMirror,
+        revisions: this.revisions,
+        activate: async (revision, mirrorPath) => {
+          await this.settingsService.update({
+            workbookFormat: settings.workbookFormat,
+            workbookPath: revision.path,
+            numbersMirrorPath: mirrorPath,
+          });
+          this.data = next;
+          this.revision = revision;
+          this.warningCode = undefined;
+        },
+      });
+      return { canceled: false, archivedPath: displayPath(settings) ?? sourcePath, newWorkbookPath, year: nextYear };
+    } finally {
+      this.rolloverInProgress = false;
     }
-    const nextYear = this.data.meta.activeYear + 1;
-    const extension = settings.workbookFormat === "numbers" ? "numbers" : "xlsx";
-    const result = await dialog.showSaveDialog(this.window, {
-      title: `Create workbook for ${nextYear}`,
-      defaultPath: `ContaMi-${nextYear}.${extension}`,
-      filters: [{ name: settings.workbookFormat === "numbers" ? "Apple Numbers" : "Excel Workbook", extensions: [extension] }],
-      properties: ["createDirectory", "showOverwriteConfirmation"],
-    });
-    if (result.canceled || !result.filePath) return { canceled: true };
-    const selected = result.filePath.endsWith(`.${extension}`) ? result.filePath : `${result.filePath}.${extension}`;
-    const newWorkbookPath = settings.workbookFormat === "numbers"
-      ? path.join(path.dirname(selected), `${path.basename(selected, ".numbers")}.contami.xlsx`)
-      : selected;
-    await this.revisions.assertUnchanged(this.revision, settings.workbookPath);
-    const next = createRolloverFinanceData(this.data, nextYear);
-    const nextRevision = await this.repository.save(newWorkbookPath, next);
-    const oldDisplayPath = displayPath(settings) ?? settings.workbookPath;
-    const mirrorPath = settings.workbookFormat === "numbers" ? selected : undefined;
-    const nextSettings = await this.settingsService.update({ workbookPath: newWorkbookPath, numbersMirrorPath: mirrorPath });
-    this.data = next;
-    this.revision = nextRevision;
-    await this.updateMirror(nextSettings, true);
-    return { canceled: false, archivedPath: oldDisplayPath, newWorkbookPath: displayPath(nextSettings), year: nextYear };
   }
 
   async revealWorkbook(): Promise<boolean> {
@@ -197,13 +229,25 @@ export class FinanceFileService {
   }
 
   async recoverStaleLock(): Promise<boolean> {
-    const settings = await this.settingsService.get();
-    if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
-    const recovered = await this.repository.recoverStaleLock(settings.workbookPath);
-    this.data = undefined;
-    this.revision = undefined;
-    this.warningCode = undefined;
-    return recovered;
+    return this.withWorkbookOperation(async () => {
+      const settings = await this.settingsService.get();
+      if (!settings.workbookPath) throw new Error("WORKBOOK_NOT_CONFIGURED");
+      const recovered = await this.repository.recoverStaleLock(settings.workbookPath);
+      this.data = undefined;
+      this.revision = undefined;
+      this.warningCode = undefined;
+      return recovered;
+    });
+  }
+
+  private async withWorkbookOperation<T>(run: () => Promise<T>): Promise<T> {
+    if (this.rolloverInProgress) throw new Error("ROLLOVER_BUSY");
+    this.workbookOperations += 1;
+    try {
+      return await run();
+    } finally {
+      this.workbookOperations -= 1;
+    }
   }
 
   private async loadWorkbook(filePath: string): Promise<FinanceData> {

@@ -5,6 +5,7 @@ import ExcelJS from "exceljs";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyFinanceCommand, createEmptyFinanceData } from "../../src/domain/finance";
 import { investmentUnitBalance, portfolioValues } from "../../src/domain/investments";
+import { workbookBackupDirectory } from "../../src/infrastructure/spreadsheet/WorkbookBackups";
 import { ExcelWorkbookRepository } from "../../src/infrastructure/spreadsheet/ExcelWorkbookRepository";
 import { WORKBOOK_TABLES_V3, WORKBOOK_TABLES_V4, WORKBOOK_TABLES_V7, WORKBOOK_TABLES_V13, WORKBOOK_TABLES_V14 } from "../../src/infrastructure/spreadsheet/workbookSchema";
 
@@ -35,7 +36,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(migrated.migratedSchema).toBe(true);
     expect(migrated.data.meta.schemaVersion).toBe(16);
     expect(migrated.data.vehicles).toEqual(data.vehicles);
-    const backupNames = (await readdir(path.join(directory, ".contami-backups"))).filter(name => name.endsWith(".xlsx"));
+    const backupNames = (await readdir(workbookBackupDirectory(filePath))).filter(name => name.endsWith(".xlsx"));
     expect(backupNames.length).toBeGreaterThan(0);
     expect((await repository.loadWithUuidRepair(filePath)).migratedSchema).toBe(false);
     migrated.data.vehicles[0] = { ...migrated.data.vehicles[0], purchasePaymentMode: "financed", purchaseDownPayment: 2000, purchaseCostRecorded: 1000 };
@@ -204,7 +205,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(migrated.data.meta.schemaVersion).toBe(16);
     expect(migrated.data.investmentEntries[0]).not.toHaveProperty("quantity");
     expect(portfolioValues(migrated.data).investments).toBe(900);
-    expect((await readdir(path.join(directory, ".contami-backups"))).length).toBeGreaterThan(0);
+    expect((await readdir(workbookBackupDirectory(filePath))).length).toBeGreaterThan(0);
     const reopened = await repository.loadWithUuidRepair(filePath);
     expect(reopened.migratedSchema).toBe(false);
     expect(reopened.data.investmentEntries).toEqual(migrated.data.investmentEntries);
@@ -266,7 +267,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(loaded.investmentAnnualSummaries[0].closingValueObservedAt).toBe("2025-12-31");
     expect(loaded.investmentAnnualSummaries[0].returnRate).toBeUndefined();
     expect(loaded.investmentAnnualSummaries[0].returnMethod).toBeUndefined();
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
   });
 
   it("round-trips a manual investment correction without creating transaction links", async () => {
@@ -469,7 +470,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(migrated.data.recurringRateChanges).toEqual([]);
     expect(migrated.data.recurringItems[0]).toMatchObject({ id: recurringId, amount: 75 });
     expect(migrated.data.transactions.find((item) => item.id === transactionId)).toMatchObject({ amount: 75, planned: true });
-    expect((await readdir(path.join(directory, ".contami-backups"))).length).toBeGreaterThan(0);
+    expect((await readdir(workbookBackupDirectory(filePath))).length).toBeGreaterThan(0);
   });
 
   it("migrates version 7 planned rent dates without assigning an ambiguous confirmed receipt", async () => {
@@ -573,7 +574,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(loaded.data.investmentEntries).toHaveLength(2);
     expect(new Set(loaded.data.investmentEntries.map((entry) => entry.id)).size).toBe(2);
     expect(loaded.data.investmentEntries.map(withoutId)).toEqual(data.investmentEntries.map(withoutId));
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
 
     const repairedWorkbook = new ExcelJS.Workbook();
     await repairedWorkbook.xlsx.readFile(filePath);
@@ -584,7 +585,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(JSON.stringify(repairedWorkbook.getWorksheet("Investment Entries")?.getCell("A3").style)).toBe(preservedStyle);
 
     await expect(repository.loadWithUuidRepair(filePath)).resolves.toMatchObject({ repairedIds: 0 });
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
   });
 
   it("reconciles orphan investment movements once and preserves a recoverable backup", async () => {
@@ -630,12 +631,12 @@ describe("ExcelWorkbookRepository", () => {
       amount: 150,
     });
     expect(loaded.data.investmentEntries[0]?.transactionId).toBe(loaded.data.transactions[0]?.id);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
 
     const secondLoad = await repository.loadWithUuidRepair(filePath);
     expect(secondLoad.repairedInvestmentLinks).toBe(0);
     expect(secondLoad.data).toEqual(loaded.data);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
   });
 
   it("repairs unambiguous transaction accounts and closes finished installment plans once", async () => {
@@ -671,7 +672,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(loaded.closedInstallmentPlans).toBe(1);
     expect(loaded.data.transactions[0]?.accountId).toBe(accountId);
     expect(loaded.data.recurringItems[0]).toMatchObject({ active: false });
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
 
     const secondLoad = await repository.loadWithUuidRepair(filePath);
     expect(secondLoad).toMatchObject({
@@ -680,7 +681,7 @@ describe("ExcelWorkbookRepository", () => {
       closedInstallmentPlans: 0,
     });
     expect(secondLoad.data).toEqual(loaded.data);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(filePath))).toHaveLength(1);
   });
 
   it("reports ambiguous legacy matches without changing the workbook", async () => {
@@ -734,7 +735,7 @@ describe("ExcelWorkbookRepository", () => {
     expect(loaded.repairedInvestmentLinks).toBe(0);
     expect(loaded.ambiguousInvestmentLinks).toBe(1);
     expect(loaded.data).toEqual(data);
-    await expect(readdir(path.join(directory, ".contami-backups"))).rejects.toThrow();
+    await expect(readdir(workbookBackupDirectory(filePath))).rejects.toThrow();
   });
 
   it("rejects unsupported extensions before touching the filesystem", async () => {
