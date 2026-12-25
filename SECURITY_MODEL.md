@@ -1,6 +1,6 @@
 # ContaMì — Modello di sicurezza / Security model
 
-Versione del documento / Document version: 2026-12-21 · Applicazione / Application: 1.28.0
+Versione del documento / Document version: 2026-12-25 · Applicazione / Application: 1.28.1
 
 **Policy audit corrente — 22/11/2026:** l’eccezione temporanea per `GHSA-fc5q-39xc-vjpf` è rimossa. GitHub ha ritirato l’advisory il 18/11/2026 alle 15:38 UTC come «not a security issue». `npm run audit:ci` esegue e mostra l’audit completo, con soglia info; termina con successo solo se il report non contiene finding. `scripts/dependency-audit-policy.json` conserva soltanto `schemaVersion` 1. Qualsiasi advisory, una chiave `temporaryException` residua, un report incoerente o un errore del registry bloccano il gate. Le dichiarazioni di audit zero e di eccezioni nelle sezioni storiche descrivono le verifiche di quelle date. [Policy corrente e resoconto della rimozione](documents/dependency-maintenance.md).
 
@@ -9,6 +9,10 @@ Versione del documento / Document version: 2026-12-21 · Applicazione / Applicat
 **M48, 21/12/2026.** Il lockfile della versione 1.28.0 aggiorna le copie di `semver` della toolchain per `GHSA-rfgr-cjwv-66j6`. L’audit completo include queste dipendenze e continua ad applicare la policy senza eccezioni. [Dettagli della correzione](documents/dependency-maintenance.md#m48--aggiornamento-semver--semver-update).
 
 **M48, 21 December 2026.** The 1.28.0 lockfile updates the toolchain copies of `semver` for `GHSA-rfgr-cjwv-66j6`. The full audit includes these dependencies and continues to enforce the exception-free policy. [Remediation details](documents/dependency-maintenance.md#m48--aggiornamento-semver--semver-update).
+
+**M49, 25/12/2026.** Il lockfile di 1.28.1 porta `axios` a 1.23.0 e `parse5` a 8.1.1 risolvendo i rilievi rilevati dal gate completo nelle dipendenze di sviluppo di `wait-on` e `jsdom`. [GHSA-6746-99mh-37fc](https://github.com/advisories/GHSA-6746-99mh-37fc) · [GHSA-26pv-57r2-4g6r](https://github.com/advisories/GHSA-26pv-57r2-4g6r) · [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84).
+
+**M49, 25 December 2026.** The 1.28.1 lockfile updates development dependencies `axios` to 1.23.0 via `wait-on` and `parse5` to 8.1.1 via `jsdom`. The full audit continues to enforce the exception-free policy. [M49 checks](PLAN.md#m49--safe-year-rollover-and-backup-rotation).
 
 ## Italiano
 
