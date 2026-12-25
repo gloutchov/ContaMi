@@ -4,6 +4,7 @@ import path from "node:path";
 import ExcelJS from "exceljs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SettingsService } from "../../src/infrastructure/settings/SettingsService";
+import { workbookBackupDirectory } from "../../src/infrastructure/spreadsheet/WorkbookBackups";
 import { ExcelWorkbookRepository } from "../../src/infrastructure/spreadsheet/ExcelWorkbookRepository";
 import { NumbersMirrorService } from "../../src/infrastructure/spreadsheet/NumbersMirrorService";
 import { workbookLockPath } from "../../src/infrastructure/spreadsheet/WorkbookLockManager";
@@ -197,7 +198,7 @@ describe("FinanceFileService startup recovery", () => {
       cashFlowDirection: "outflow",
       amount: 250,
     });
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(workbookPath))).toHaveLength(1);
   });
 
   it("warns about ambiguous investment transaction links without rewriting the workbook", async () => {
@@ -258,7 +259,7 @@ describe("FinanceFileService startup recovery", () => {
 
     expect(snapshot.warningCode).toBe("INVESTMENT_TRANSACTION_LINKS_AMBIGUOUS");
     expect(snapshot.data).toEqual(data);
-    await expect(readdir(path.join(directory, ".contami-backups"))).rejects.toThrow();
+    await expect(readdir(workbookBackupDirectory(workbookPath))).rejects.toThrow();
   });
 
   it("saves an import batch atomically with one recoverable backup", async () => {
@@ -289,7 +290,7 @@ describe("FinanceFileService startup recovery", () => {
     await service.applyImport([{ type: "addTransaction", value }]);
 
     await expect(repository.load(workbookPath)).resolves.toMatchObject({ transactions: [expect.objectContaining({ id: value.id })] });
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(workbookPath))).toHaveLength(1);
 
     const duplicateBatch = [
       { type: "addTransaction" as const, value: { ...value, id: crypto.randomUUID(), description: "First synthetic" } },
@@ -299,7 +300,7 @@ describe("FinanceFileService startup recovery", () => {
     await expect(service.applyImport(duplicateBatch)).rejects.toThrow("DUPLICATE_ID");
     const unchanged = await repository.load(workbookPath);
     expect(unchanged.transactions).toHaveLength(1);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(workbookPath))).toHaveLength(1);
   }, 30_000);
 
   it("saves a rate change atomically and rejects a later external conflict without touching the workbook", async () => {
@@ -335,12 +336,12 @@ describe("FinanceFileService startup recovery", () => {
     expect(saved.recurringRateChanges).toEqual([firstChange]);
     expect(saved.transactions.find((item) => item.dueDate === "2026-09-15")?.amount).toBe(50);
     expect(saved.transactions.filter((item) => item.dueDate! >= "2026-10-01").every((item) => item.amount === 65)).toBe(true);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(1);
+    expect(await readdir(workbookBackupDirectory(workbookPath))).toHaveLength(1);
 
     const externallyChanged = structuredClone(saved);
     externallyChanged.accounts[0]!.notes = "Synthetic external change";
     await repository.save(workbookPath, externallyChanged);
-    const backupsBeforeConflict = await readdir(path.join(directory, ".contami-backups"));
+    const backupsBeforeConflict = await readdir(workbookBackupDirectory(workbookPath));
 
     await expect(service.execute({ type: "addRecurringRateChange", value: {
       id: crypto.randomUUID(), recurringId, amount: 75, effectiveFrom: "2026-11-01",
@@ -349,7 +350,7 @@ describe("FinanceFileService startup recovery", () => {
     const unchanged = await repository.load(workbookPath);
     expect(unchanged.accounts[0]!.notes).toBe("Synthetic external change");
     expect(unchanged.recurringRateChanges).toEqual([firstChange]);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toHaveLength(backupsBeforeConflict.length);
+    expect(await readdir(workbookBackupDirectory(workbookPath))).toHaveLength(backupsBeforeConflict.length);
   }, 30_000);
 
   it("rejects an import confirmation when another process changed the workbook after preview", async () => {

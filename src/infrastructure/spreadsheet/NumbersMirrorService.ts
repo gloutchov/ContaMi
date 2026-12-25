@@ -30,14 +30,16 @@ export class NumbersMirrorService {
     return false;
   }
 
-  async mirror(sourcePath: string, destinationPath: string): Promise<void> {
+  async mirror(sourcePath: string, destinationPath: string, { verify = false } = {}): Promise<void> {
     assertMirrorPaths(sourcePath, destinationPath);
     if (!(await this.isAvailable())) throw new Error("NUMBERS_NOT_AVAILABLE");
     const temporary = path.join(path.dirname(destinationPath), `.${path.basename(destinationPath, ".numbers")}-${randomUUID()}.numbers`);
     const rollback = `${destinationPath}.rollback-${randomUUID()}`;
     let hadExisting = false;
     try {
-      await execFileAsync("/usr/bin/osascript", [this.scriptPath, sourcePath, temporary], {
+      const args = [this.scriptPath, sourcePath, temporary];
+      if (verify) args.push("verify");
+      await execFileAsync("/usr/bin/osascript", args, {
         timeout: APP_CONFIG.numbersMirror.timeoutMs,
         windowsHide: true,
         maxBuffer: APP_CONFIG.numbersMirror.maxBufferBytes,

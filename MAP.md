@@ -91,12 +91,13 @@ ContaMì/
 │   │   │   ├── InvestmentReportDocument.ts # etichette del report investimenti
 │   │   │   └── PensionReportDocument.ts # etichette e flussi per comparto del report pensione
 │   │   ├── settings/
-│   │   │   └── SettingsService.ts      # preferenze locali atomiche
+│   │   │   └── SettingsService.ts      # preferenze locali atomiche, aggiornamenti in sequenza
 │   │   └── spreadsheet/
 │   │       ├── ExcelImportTemplateGenerator.ts # template xlsx passivi, validati e riletti
 │   │       ├── ExcelImportTemplateParser.ts # parser, riferimenti e piani per gli otto template
 │   │       ├── ExcelWorkbookRepository.ts # lettura/scrittura, commit protetto, backup e verifica xlsx
 │   │       ├── NumbersMirrorService.ts # adattatore nativo macOS isolato
+│   │       ├── WorkbookBackups.ts     # verifica e rotazione per workbook, copie legacy intatte
 │   │       ├── WorkbookLockManager.ts # lock cooperativo limitato, lease e recupero esplicito
 │   │       ├── WorkbookRevisionGuard.ts # revisioni SHA-256 e conflitti con modifiche esterne
 │   │       ├── XlsxZipPreflight.ts      # parser preventivo ZIP a lettura limitata e policy condivise
@@ -108,6 +109,7 @@ ContaMì/
 │   │   ├── ipc/registerIpc.ts          # allowlist IPC e validazione confini
 │   │   └── services/
 │   │       ├── FinanceFileService.ts    # casi d’uso file, save e rollover
+│   │       ├── commitYearRollover.ts    # verifica e creazione esclusiva, attivazione dopo controllo
 │   │       ├── ImportDataService.ts      # dialogo, anteprima opaca, conferma e scadenza
 │   │       ├── ImportTemplateService.ts # dialogo nativo e generazione template isolata
 │   │       ├── PropertyReportService.ts # proiezione e stampa/PDF degli immobili
@@ -215,7 +217,8 @@ ContaMì/
 │   │   ├── settings.test.ts            # preferenze validate e atomiche
 │   │   ├── workbook-preflight.test.ts  # rifiuto prima di ExcelJS e compatibilità v1/v2
 │   │   ├── workbook-lock.test.ts       # lock attivo/scaduto e recupero dopo crash
-│   │   ├── workbook-save-integrity.test.ts # writer sovrapposti e gara pre-rename
+│   │   ├── workbook-save-integrity.test.ts # writer sovrapposti, gara pre-rename e rotazione isolata
+│   │   ├── year-rollover.test.ts      # fixture 2026→2027, collisioni, hash, saldi e ripetizione dopo errore
 │   │   ├── recurringExpensesWorkbook.test.ts # round-trip v16 e migrazione v15 con backup e quote conservate
 │   │   └── workbook.test.ts            # round-trip e schema leggibile
 │   └── unit/

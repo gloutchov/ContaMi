@@ -20,11 +20,11 @@
 
 Scegli **Anno corrente** o **Intera storia**, poi **Stampa** o **Salva PDF**. La generazione è locale e non modifica il workbook. Nei report finanziari le valute restano separate; i PDF contengono dati personali e vanno custoditi come il foglio.
 
-A fine anno usa **Chiudi anno** e scegli il nuovo file: il precedente resta intatto. I salvataggi usano backup in `.contami-backups` e bloccano modifiche esterne concorrenti. Per dettagli e recupero consulta [ISTRUZIONI.md](ISTRUZIONI.md).
+Nella versione sorgente **1.28.1**, usa **Chiudi anno** e scegli un nome libero per il nuovo file e per l’eventuale coppia Numbers/Excel. L’anno successivo si attiva dopo la verifica delle copie. I salvataggi mantengono fino a 10 nuovi backup per workbook in `.contami-backups` e bloccano modifiche esterne concorrenti. Per dettagli e recupero consulta [ISTRUZIONI.md](ISTRUZIONI.md).
 
 La versione **1.27.6** è [pubblicata](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) e raccoglie gli aggiornamenti delle dipendenze già integrati, senza nuove funzioni o migrazioni del workbook v16. I pacchetti macOS/Windows e [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt) sono disponibili nella release; verifica il checksum prima dell'installazione.
 
-Nella versione sorgente **1.28.0**, usa **Mostra investimenti chiusi** o **Mostra comparti chiusi** sotto i riepiloghi delle rispettive pagine. Scarica i pacchetti macOS e Windows e il relativo `SHA256SUMS.txt` dalla [pagina delle release](https://github.com/gloutchov/ContaMi/releases/latest).
+Dalla versione **1.28.0**, usa **Mostra investimenti chiusi** o **Mostra comparti chiusi** sotto i riepiloghi delle rispettive pagine. Scarica i pacchetti macOS e Windows e il relativo `SHA256SUMS.txt` dalla [pagina delle release](https://github.com/gloutchov/ContaMi/releases/latest).
 
 ## English
 
@@ -46,11 +46,11 @@ Nella versione sorgente **1.28.0**, usa **Mostra investimenti chiusi** o **Mostr
 
 Choose **Current year** or **Full history**, then **Print** or **Save PDF**. Generation is local and does not change the workbook. Financial reports keep currencies separate; PDFs contain personal data and deserve the same protection as the workbook.
 
-At year-end, use **Close year** and select a new file: the old one remains intact. Saves keep backups in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
+In source version **1.28.1**, use **Close year** and choose vacant names for the new file and any Numbers/Excel pair. The next year is activated after the copies are verified. Saves retain up to 10 new backups per workbook in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
 
 Version **1.27.6** is [published](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) and collects the dependency updates already integrated, without new features or workbook v16 migrations. The release provides macOS/Windows packages and [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt); verify the checksum before installation.
 
-In source version **1.28.0**, use **Show closed investments** or **Show closed compartments** below the summaries on each page. Download the matching macOS or Windows package and `SHA256SUMS.txt` from the [release page](https://github.com/gloutchov/ContaMi/releases/latest).
+Starting in version **1.28.0**, use **Show closed investments** or **Show closed compartments** below the summaries on each page. Download the matching macOS or Windows package and `SHA256SUMS.txt` from the [release page](https://github.com/gloutchov/ContaMi/releases/latest).
 
 Versione / Version **1.27.4**: Lucide 1.77.0, Playwright 1.65.1, `@testing-library/user-event` 14.6.13 e concurrently 10.0.7; Electron resta 45.2.3. Dati e schema v16 invariati. Pubblicata come `v1.27.4`. / Lucide 1.77.0, Playwright 1.65.1, `@testing-library/user-event` 14.6.13, and concurrently 10.0.7; Electron stays 45.2.3. Data and schema v16 are unchanged. Published as `v1.27.4`.
 

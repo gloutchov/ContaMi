@@ -4,6 +4,7 @@ import path from "node:path";
 import ExcelJS from "exceljs";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyFinanceCommand, createEmptyFinanceData } from "../../src/domain/finance";
+import { workbookBackupDirectory } from "../../src/infrastructure/spreadsheet/WorkbookBackups";
 import { ExcelWorkbookRepository } from "../../src/infrastructure/spreadsheet/ExcelWorkbookRepository";
 import { WORKBOOK_TABLES_V15 } from "../../src/infrastructure/spreadsheet/workbookSchema";
 
@@ -59,9 +60,9 @@ describe("recurring expense workbook persistence", () => {
     expect(migrated.data.recurringItems[0].shared).toBeUndefined();
     expect(migrated.data.transactions).toEqual(data.transactions);
     expect(migrated.data.sharedExpenses).toEqual(data.sharedExpenses);
-    const backups = (await readdir(path.join(directory, ".contami-backups"))).filter((name) => name.endsWith(".xlsx"));
+    const backups = (await readdir(workbookBackupDirectory(file))).filter((name) => name.endsWith(".xlsx"));
     expect(backups).toHaveLength(1);
-    expect(await readFile(path.join(directory, ".contami-backups", backups[0]))).toEqual(legacyBytes);
+    expect(await readFile(path.join(workbookBackupDirectory(file), backups[0]))).toEqual(legacyBytes);
     const currentBytes = await readFile(file);
     expect((await repository.loadWithUuidRepair(file)).migratedSchema).toBe(false);
     expect(await readFile(file)).toEqual(currentBytes);

@@ -44,6 +44,13 @@ function errorKey(error: unknown): TranslationKey {
   if (text.includes("WORKBOOK_LOCK_UNAVAILABLE")) return "workbookLockUnavailable";
   if (text.includes("WORKBOOK_RESOURCE_LIMIT") || text.includes("WORKBOOK_TOO_LARGE")) return "workbookResourceLimit";
   if (text.includes("WORKBOOK_UNSAFE") || text.includes("INVALID_WORKBOOK_SCHEMA")) return "workbookUnsafe";
+  if (text.includes("ROLLOVER_DESTINATION_EXISTS_WITH_COPY")) return "rolloverDestinationExistsWithCopy";
+  if (text.includes("ROLLOVER_DESTINATION_EXISTS")) return "rolloverDestinationExists";
+  if (text.includes("ROLLOVER_DESTINATION_BUSY")) return "rolloverDestinationBusy";
+  if (text.includes("ROLLOVER_BUSY")) return "rolloverBusy";
+  if (text.includes("ROLLOVER_CREATE_FAILED")) return "rolloverCreateFailed";
+  if (text.includes("ROLLOVER_MIRROR_FAILED")) return "rolloverMirrorFailed";
+  if (text.includes("ROLLOVER_COPY_NOT_ACTIVATED")) return "rolloverCopyNotActivated";
   if (text.includes("NUMBERS_MIRROR_FAILED")) return "mirrorWarning";
   if (text.includes("ENTITY_IN_USE")) return "entityInUse";
   if (text.includes("ACCOUNT_REQUIRED")
@@ -162,7 +169,7 @@ export default function App() {
   }, [run]);
 
   const rollover = useCallback(async () => {
-    if (!window.confirm(language === "it" ? "Vuoi creare il foglio del nuovo anno? Il file corrente resterà intatto." : "Create the next year workbook? The current file will remain intact.")) return;
+    if (!window.confirm(translations[language].rolloverConfirm)) return;
     await run(async () => {
       const result = await api.rolloverYear();
       if (!result.canceled) { setSnapshot(await api.getSnapshot()); setNotice("createdYear"); setNoticeValues({ year: result.year ?? "" }); }
@@ -248,5 +255,5 @@ function Notice({ messageKey, values, onClose }: { messageKey: TranslationKey; v
 
 function NoticeText({ messageKey, values }: { messageKey: TranslationKey; values?: Record<string, string | number> }) {
   const { t } = useI18n();
-  return <div className={messageKey === "genericError" || messageKey === "entityInUse" || messageKey === "duplicateTaxName" || messageKey === "workbookRequired" || messageKey === "workbookChangedExternally" || messageKey === "workbookMissing" || messageKey === "workbookUnsafe" || messageKey === "workbookResourceLimit" || messageKey === "importInvalidFile" || messageKey === "importPreviewExpired" || messageKey === "importNoValidRows" || messageKey === "invalidRateChange" || messageKey === "recurringBaseLocked" || messageKey === "propertyReportError" || messageKey === "investmentReportError" || messageKey === "pensionReportError" ? "notice error-notice" : "notice"} role="status">{t(messageKey, values)}</div>;
+  return <div className={messageKey.startsWith("rollover") || messageKey === "genericError" || messageKey === "entityInUse" || messageKey === "duplicateTaxName" || messageKey === "workbookRequired" || messageKey === "workbookChangedExternally" || messageKey === "workbookMissing" || messageKey === "workbookUnsafe" || messageKey === "workbookResourceLimit" || messageKey === "importInvalidFile" || messageKey === "importPreviewExpired" || messageKey === "importNoValidRows" || messageKey === "invalidRateChange" || messageKey === "recurringBaseLocked" || messageKey === "propertyReportError" || messageKey === "investmentReportError" || messageKey === "pensionReportError" ? "notice error-notice" : "notice"} role="status">{t(messageKey, values)}</div>;
 }

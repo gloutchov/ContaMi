@@ -1,8 +1,9 @@
-import { mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createEmptyFinanceData } from "../../src/domain/finance";
+import { workbookBackupDirectory } from "../../src/infrastructure/spreadsheet/WorkbookBackups";
 import { ExcelWorkbookRepository } from "../../src/infrastructure/spreadsheet/ExcelWorkbookRepository";
 import { WorkbookRevisionGuard, type WorkbookRevisionState } from "../../src/infrastructure/spreadsheet/WorkbookRevisionGuard";
 
@@ -93,6 +94,46 @@ describe("workbook save integrity", () => {
     await expect(repository.save(filePath, next, revision)).rejects.toThrow("WORKBOOK_CHANGED_EXTERNALLY");
 
     expect(await readFile(filePath)).toEqual(external);
-    expect(await readdir(path.join(directory, ".contami-backups"))).toEqual([]);
+    expect(await readdir(workbookBackupDirectory(filePath))).toEqual([]);
   }, 30_000);
+  it("rotates only the ten newest backups for the exact workbook and leaves legacy copies untouched", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "contami-isolated-backups-"));
+    directories.push(directory);
+    const first = path.join(directory, "Bilancio.xlsx");
+    const second = path.join(directory, "Bilancio-2027.xlsx");
+    const repository = new ExcelWorkbookRepository();
+    const data = createSyntheticData();
+    await repository.save(first, data);
+    const otherYear = createEmptyFinanceData(2027);
+    await repository.save(second, otherYear);
+    const secondBackupBytes = await readFile(second);
+    await repository.save(second, otherYear);
+    const secondActiveBytes = await readFile(second);
+    const legacy = path.join(directory, ".contami-backups");
+    await mkdir(legacy, { recursive: true });
+    const legacyNames = ["Bilancio-2026-01-01T00-00-00-000Z-00000000-0000-4000-8000-000000000001.xlsx",
+      "Bilancio-2027-2026-01-01T00-00-00-000Z-00000000-0000-4000-8000-000000000002.xlsx"];
+    for (const name of legacyNames) await writeFile(path.join(legacy, name), secondBackupBytes);
+    const peerBackups = await readdir(workbookBackupDirectory(second));
+    expect(peerBackups).toHaveLength(1);
+    const revisions: Buffer[] = [];
+    for (let index = 0; index < 12; index += 1) {
+      revisions.push(await readFile(first));
+      data.accounts[0]!.notes = `Synthetic revision ${index}`;
+      await repository.save(first, data);
+    }
+
+    const remaining = (await readdir(workbookBackupDirectory(first))).sort();
+    expect(remaining).toHaveLength(10);
+    for (const [index, name] of remaining.entries()) {
+      expect(await readFile(path.join(workbookBackupDirectory(first), name))).toEqual(revisions[index + 2]);
+    }
+    expect(await readdir(workbookBackupDirectory(second))).toEqual(peerBackups);
+    expect(await readFile(path.join(workbookBackupDirectory(second), peerBackups[0]!))).toEqual(secondBackupBytes);
+    for (const name of legacyNames) expect(await readFile(path.join(legacy, name))).toEqual(secondBackupBytes);
+    expect(await readFile(second)).toEqual(secondActiveBytes);
+    expect(await repository.load(first)).toEqual(data);
+    expect(await repository.load(second)).toEqual(otherYear);
+  }, 30_000);
+
 });

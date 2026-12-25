@@ -15,4 +15,18 @@ describe("SettingsService", () => {
     await service.update({ language: "it", theme: "dark" });
     expect(await service.get()).toMatchObject({ language: "it", theme: "dark", workbookFormat: "excel" });
   });
+
+  it("preserves simultaneous preferences and workbook activation updates", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "contami-settings-activation-"));
+    directories.push(directory);
+    const settings = new SettingsService(directory);
+    const workbookPath = path.join(directory, "Synthetic-2027.contami.xlsx");
+    const numbersMirrorPath = path.join(directory, "Synthetic-2027.numbers");
+    await Promise.all([
+      settings.update({ language: "it" }),
+      settings.update({ workbookFormat: "numbers", workbookPath, numbersMirrorPath }),
+      settings.update({ theme: "dark" }),
+    ]);
+    expect(await settings.get()).toEqual({ language: "it", theme: "dark", workbookFormat: "numbers", workbookPath, numbersMirrorPath });
+  });
 });
