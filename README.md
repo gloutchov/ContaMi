@@ -8,7 +8,7 @@
 
 [**Sito / Website**](https://contami.glaucosilvestri.it/) · [**Release e checksum / Releases and checksums**](https://github.com/gloutchov/Contami/releases) · [**Avvio rapido / Quick start**](QUICK-START_Desktop.md) · [**Manuale IT**](ISTRUZIONI.md) · [**User manual EN**](INSTRUCTIONS.md)
 
-> **Stato / Status:** alpha funzionante / functional alpha · **1.28.1 — versione sorgente / source version** · **Schema workbook / Workbook schema:** v16 · **Piattaforme / Platforms:** macOS 13+ e Windows x64 · **Licenza / License:** Apache-2.0. Release distribuite, pacchetti e checksum / Published releases, packages, and checksums. [Ultima release / Latest release](https://github.com/gloutchov/ContaMi/releases/latest).
+> **Stato / Status:** alpha funzionante / functional alpha · **1.29.0 — versione sorgente candidata / candidate source version** · **Schema workbook / Workbook schema:** v16 · **Piattaforme / Platforms:** macOS 13+ e Windows x64 · **Licenza / License:** Apache-2.0. Release distribuite, pacchetti e checksum / Published releases, packages, and checksums. [Ultima release / Latest release](https://github.com/gloutchov/ContaMi/releases/latest).
 
 ![Panoramica di ContaMì con dati dimostrativi](docs/assets/panoramica_whi.png)
 
@@ -74,7 +74,7 @@ Lingua e tema seguono il sistema e possono essere cambiati in **Impostazioni**. 
 
 ## Dati, configurazione e privacy / Data, settings, and privacy
 
-`.xlsx` è il formato canonico. La copia `.numbers` è facoltativa e richiede Numbers su macOS; l'app conserva accanto a essa un sidecar `.contami.xlsx` da non eliminare. I salvataggi rileggono il file scritto, controllano le modifiche esterne con SHA-256 e mantengono fino a 10 nuovi backup per workbook in `.contami-backups`, oltre alle copie legacy conservate. Il passaggio d’anno usa nomi liberi e attiva il nuovo workbook solo dopo aver verificato il file Excel e l’eventuale copia Numbers.
+`.xlsx` è il formato canonico. La copia `.numbers` è facoltativa e richiede Numbers su macOS; l'app conserva accanto a essa un sidecar `.contami.xlsx` da non eliminare. I salvataggi rileggono il file scritto, controllano le modifiche esterne con SHA-256 e mantengono fino a 10 nuovi backup per workbook in `.contami-backups`, oltre alle copie legacy conservate. Il passaggio d’anno usa nomi liberi e attiva il nuovo workbook solo dopo aver verificato il file Excel e l’eventuale copia Numbers. Le transazioni datate dopo il 31 dicembre, comprese le spese di carta addebitate a gennaio, restano visibili e vengono riportate nel nuovo foglio senza incidere sul saldo di chiusura dell’anno precedente. / Later-year postings (including card debits in January) remain visible and are carried forward without affecting the previous year’s closing balance.
 
 `.xlsx` is canonical. The optional `.numbers` copy requires Numbers on macOS and keeps a `.contami.xlsx` sidecar that must not be deleted. Saves reread the written file, detect external edits with SHA-256, and retain up to 10 new backups per workbook in `.contami-backups`, alongside retained legacy copies. Year rollover uses vacant names and activates the new workbook after verifying the Excel file and any Numbers copy.
 

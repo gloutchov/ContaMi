@@ -1,4 +1,5 @@
 import type { Account, FinanceData, Transaction } from "./models";
+import { throughActiveYear } from "./yearBoundary";
 
 export interface AccountEffect {
   accountId: string;
@@ -38,10 +39,11 @@ export function transactionAccountEffects(transaction: Transaction, options: Tra
 }
 
 export function accountBalance(data: FinanceData, accountId: string, throughDate?: string): number {
+  const end = throughActiveYear(data, throughDate);
   const account = data.accounts.find((item) => item.id === accountId);
-  if (!account || (throughDate && account.openedAt > throughDate)) return 0;
+  if (!account || account.openedAt > end) return 0;
   return account.openingBalance + data.transactions.reduce((sum, transaction) => {
-    if (throughDate && transaction.date > throughDate) return sum;
+    if (transaction.date > end) return sum;
     if (!accountIsAvailable(account, transaction.date)) return sum;
     return sum + transactionAccountEffects(transaction)
       .filter((effect) => effect.accountId === accountId)

@@ -48,6 +48,7 @@ function errorKey(error: unknown): TranslationKey {
   if (text.includes("ROLLOVER_DESTINATION_EXISTS")) return "rolloverDestinationExists";
   if (text.includes("ROLLOVER_DESTINATION_BUSY")) return "rolloverDestinationBusy";
   if (text.includes("ROLLOVER_BUSY")) return "rolloverBusy";
+  if (text.includes("ROLLOVER_FUTURE_LINK_INVALID")) return "rolloverFutureLinkInvalid";
   if (text.includes("ROLLOVER_CREATE_FAILED")) return "rolloverCreateFailed";
   if (text.includes("ROLLOVER_MIRROR_FAILED")) return "rolloverMirrorFailed";
   if (text.includes("ROLLOVER_COPY_NOT_ACTIVATED")) return "rolloverCopyNotActivated";

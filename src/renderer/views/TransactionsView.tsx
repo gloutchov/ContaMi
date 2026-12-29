@@ -4,6 +4,7 @@ import type { FinanceCommand } from "../../domain/commands";
 import { transactionAccountTotals } from "../../domain/finance";
 import type { FinanceData, Transaction } from "../../domain/models";
 import { transactionHasCashEffect } from "../../domain/operationalDataRepair";
+import { isFutureYearPosting, throughActiveYear, transactionPostingMonths } from "../../domain/yearBoundary";
 import { EmptyState } from "../components/EmptyState";
 import { KpiCard } from "../components/KpiCard";
 import { PageHeader } from "../components/PageHeader";
@@ -19,7 +20,7 @@ export function TransactionsView({ data, onSave }: { data: FinanceData; onSave: 
   const [query, setQuery] = useState(""); const [kind, setKind] = useState("all");
   const [categoryId, setCategoryId] = useState("all"); const [paymentMethodId, setPaymentMethodId] = useState("all"); const [month, setMonth] = useState("all");
   const yearPrefix = String(data.meta.activeYear);
-  const rows = useMemo(() => [...data.transactions].filter((item) => item.date.startsWith(yearPrefix))
+  const rows = useMemo(() => [...data.transactions].filter((item) => item.date >= `${yearPrefix}-01-01`)
     .filter((item) => kind === "all" || item.kind === kind)
     .filter((item) => categoryId === "all" || item.categoryId === categoryId)
     .filter((item) => paymentMethodId === "all" || item.paymentMethodId === paymentMethodId)
@@ -27,15 +28,20 @@ export function TransactionsView({ data, onSave }: { data: FinanceData; onSave: 
     .filter((item) => item.description.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date)), [data.transactions, yearPrefix, kind, categoryId, paymentMethodId, month, query]);
   const filtersActive = Boolean(query || kind !== "all" || categoryId !== "all" || paymentMethodId !== "all" || month !== "all");
-  const accountFiltered = useMemo(() => transactionAccountTotals(data, rows, "account", {
+  // All-months totals remain within the active year even while later postings are visible.
+  const totalsRows = useMemo(() => month === "all" ? rows.filter((item) => item.date.startsWith(yearPrefix)) : rows, [rows, month, yearPrefix]);
+  const futureRows = useMemo(() => rows.filter((item) => isFutureYearPosting(data, item)), [rows, data]);
+  const accountFiltered = useMemo(() => transactionAccountTotals(data, totalsRows, "account", {
     includePlanned: true,
     includeOpeningBalance: !filtersActive,
-  }), [data, rows, filtersActive]);
-  const cashRegisterFiltered = useMemo(() => transactionAccountTotals(data, rows, "cashRegister", {
+  }), [data, totalsRows, filtersActive]);
+  const cashRegisterFiltered = useMemo(() => transactionAccountTotals(data, totalsRows, "cashRegister", {
     includePlanned: true,
     includeOpeningBalance: !filtersActive,
-  }), [data, rows, filtersActive]);
-  const today = todayIso();
+  }), [data, totalsRows, filtersActive]);
+  const futureAccount = useMemo(() => transactionAccountTotals(data, futureRows, "account", { includePlanned: true, includeOpeningBalance: false }), [data, futureRows]);
+  const futureCash = useMemo(() => transactionAccountTotals(data, futureRows, "cashRegister", { includePlanned: true, includeOpeningBalance: false }), [data, futureRows]);
+  const today = throughActiveYear(data, todayIso());
   const rowsThroughToday = useMemo(() => data.transactions.filter((item) =>
     item.date.startsWith(yearPrefix) && item.date <= today && !item.planned), [data.transactions, yearPrefix, today]);
   const accountThroughToday = useMemo(() =>
@@ -45,7 +51,7 @@ export function TransactionsView({ data, onSave }: { data: FinanceData; onSave: 
     transactionAccountTotals(data, rowsThroughToday, "cashRegister", { openingThroughDate: today }),
   [data, rowsThroughToday, today]);
   const unassignedTransactions = useMemo(() => data.transactions.filter((item) =>
-    item.date.startsWith(yearPrefix) && !item.accountId && transactionHasCashEffect(item)).length, [data.transactions, yearPrefix]);
+    item.date >= `${yearPrefix}-01-01` && !item.accountId && transactionHasCashEffect(item)).length, [data.transactions, yearPrefix]);
   const categoryName = (id: string) => { const item = data.categories.find((candidate) => candidate.id === id); return item ? (language === "it" ? item.nameIt : item.nameEn) : "—"; };
   const methodName = (id: string) => data.paymentMethods.find((item) => item.id === id)?.name ?? "—";
   const isRecurring = (item: Transaction) => Boolean(item.recurringId);
@@ -69,9 +75,10 @@ export function TransactionsView({ data, onSave }: { data: FinanceData; onSave: 
       value: { ...item, planned: false, updatedAt: new Date().toISOString() },
     }));
   };
-  const months = Array.from({ length: 12 }, (_, index) => `${data.meta.activeYear}-${String(index + 1).padStart(2, "0")}`);
+  const months = useMemo(() => transactionPostingMonths(data), [data]);
   const monthLabel = (value: string) => new Intl.DateTimeFormat(language === "it" ? "it-IT" : "en-GB", { month: "long", year: "numeric" }).format(new Date(`${value}-01T12:00:00Z`));
   return <><PageHeader eyebrow={`${data.meta.activeYear}`} title={t("transactions")} subtitle={t("transactionsSubtitle")} actionLabel={t("newTransaction")} onAction={() => { setConfirming(false); setEditing(null); }} />
+    {month === "all" && futureRows.length > 0 && <p className="notice">{t("transactionYearTotalsHelp", { year: data.meta.activeYear })}</p>}
     <section className="view-kpi-grid transaction-kpi-grid"><KpiCard label={t("filteredAccountInflows")} value={formatCurrency(accountFiltered.inflows, language)} icon={ArrowUpRight} tone="mint"/><KpiCard label={t("filteredAccountOutflows")} value={formatCurrency(accountFiltered.outflows, language)} icon={ArrowDownRight} tone="coral"/><KpiCard label={t("filteredAccountBalance")} value={formatCurrency(accountFiltered.balance, language)} icon={Scale} tone="blue" detail={filtersActive ? t("openingBalanceExcluded") : t("openingBalanceIncluded", { amount: formatCurrency(accountFiltered.openingBalance, language) })}/><KpiCard label={t("filteredCashRegisterInflows")} value={formatCurrency(cashRegisterFiltered.inflows, language)} icon={ArrowUpRight} tone="mint"/><KpiCard label={t("filteredCashRegisterOutflows")} value={formatCurrency(cashRegisterFiltered.outflows, language)} icon={ArrowDownRight} tone="coral"/><KpiCard label={t("filteredCashRegisterBalance")} value={formatCurrency(cashRegisterFiltered.balance, language)} icon={Scale} tone="gold" detail={filtersActive ? t("openingBalanceExcluded") : t("openingBalanceIncluded", { amount: formatCurrency(cashRegisterFiltered.openingBalance, language) })}/></section>
     <section className="asof-strip" aria-label={t("totalsToday")}>
       <div className="asof-strip-title"><CalendarDays size={17}/><span>{t("totalsToday")}</span></div>
@@ -80,6 +87,7 @@ export function TransactionsView({ data, onSave }: { data: FinanceData; onSave: 
         <div className="asof-strip-row" role="group" aria-label={t("cashRegister")}><strong>{t("cashRegister")}</strong><span>{t("cashInflows")}: <strong>{formatCurrency(cashRegisterThroughToday.inflows, language)}</strong></span><span>{t("cashOutflows")}: <strong>{formatCurrency(cashRegisterThroughToday.outflows, language)}</strong></span><span>{t("balance")}: <strong>{formatCurrency(cashRegisterThroughToday.balance, language)}</strong></span></div>
       </div>
     </section>
+    {futureRows.length > 0 && <div className="notice" role="status">{t("futurePostingNotice", { count: futureRows.length, account: formatCurrency(futureAccount.net, language), cash: formatCurrency(futureCash.net, language) })}</div>}
     {unassignedTransactions > 0 && <div className="notice" role="status">{t("unassignedTransactionsWarning", { count: unassignedTransactions })}</div>}
     <div className="data-toolbar filter-toolbar"><div className="search-field filter-search"><Search size={17}/><input aria-label={t("searchByDescription")} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("filterPlaceholder")} /></div>
       <div className="filter-row filter-row-four"><select aria-label={t("type")} value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">{t("allTypes")}</option><option value="income">{t("income")}</option><option value="expense">{t("expenses")}</option><option value="transfer">{t("transfer")}</option></select>
@@ -88,7 +96,7 @@ export function TransactionsView({ data, onSave }: { data: FinanceData; onSave: 
       <select aria-label={t("month")} value={month} onChange={(event) => setMonth(event.target.value)}><option value="all">{t("allMonths")}</option>{months.map((item) => <option key={item} value={item}>{monthLabel(item)}</option>)}</select></div>
       <div className="filter-actions"><button type="button" className="secondary-button filter-reset-button" disabled={!filtersActive} onClick={resetFilters}><RotateCcw size={15}/>{t("resetFilters")}</button></div>
     </div>
-    <section className="panel table-panel scroll-table">{rows.length ? <table className="data-table"><thead><tr><th>{t("date")}</th><th>{t("description")}</th><th>{t("category")}</th><th>{t("paymentMethod")}</th><th>{t("amount")}</th><th /></tr></thead><tbody>{rows.map((item) => { const inflow = item.kind === "income" || (item.kind === "transfer" && item.cashFlowDirection === "inflow"); const outflow = item.kind === "expense" || (item.kind === "transfer" && item.cashFlowDirection === "outflow"); return <tr key={item.id} className={isRecurring(item) ? "recurring-row" : ""}><td>{formatDate(item.date, language)}{item.dueDate && item.dueDate !== item.date && <small className="transaction-due-date">{t("dueDateShort")}: {formatDate(item.dueDate, language)}</small>}</td><td>{item.description}{isRecurring(item) && <span className="pill recurring-badge">{t("recurringBadge")}</span>}{item.planned && <span className="pill planned-badge">{t("planned")}</span>}</td><td><span className="pill">{categoryName(item.categoryId)}</span></td><td>{methodName(item.paymentMethodId)}</td><td className={inflow ? "amount-income" : outflow ? "amount-expense" : ""}>{inflow ? "+" : outflow ? "−" : ""}{formatCurrency(item.amount, language, item.currency)}</td><td><div className="row-actions">{item.planned && <button className="text-button" onClick={() => confirmPlannedTransaction(item)}>{t("confirm")}</button>}<button className="icon-button" aria-label={t("edit")} onClick={() => { setConfirming(false); setEditing(item); }}><Pencil size={15}/></button><button className="icon-button danger" aria-label={t("delete")} onClick={() => remove(item.id)}><Trash2 size={15}/></button></div></td></tr>; })}</tbody></table> : <EmptyState title={t(data.transactions.length && filtersActive ? "noFilteredEntries" : "noTransactions")} actionLabel={t("addFirst")} onAction={() => { setConfirming(false); setEditing(null); }} />}</section>
+    <section className="panel table-panel scroll-table">{rows.length ? <table className="data-table"><thead><tr><th>{t("date")}</th><th>{t("description")}</th><th>{t("category")}</th><th>{t("paymentMethod")}</th><th>{t("amount")}</th><th /></tr></thead><tbody>{rows.map((item) => { const inflow = item.kind === "income" || (item.kind === "transfer" && item.cashFlowDirection === "inflow"); const outflow = item.kind === "expense" || (item.kind === "transfer" && item.cashFlowDirection === "outflow"); return <tr key={item.id} className={isRecurring(item) ? "recurring-row" : ""}><td>{formatDate(item.date, language)}{item.dueDate && item.dueDate !== item.date && <small className="transaction-due-date">{t("dueDateShort")}: {formatDate(item.dueDate, language)}</small>}</td><td>{item.description}{isRecurring(item) && <span className="pill recurring-badge">{t("recurringBadge")}</span>}{item.planned && <span className="pill planned-badge">{t("planned")}</span>}{isFutureYearPosting(data, item) && <span className="pill planned-badge">{t("futurePostingBadge")}</span>}</td><td><span className="pill">{categoryName(item.categoryId)}</span></td><td>{methodName(item.paymentMethodId)}</td><td className={inflow ? "amount-income" : outflow ? "amount-expense" : ""}>{inflow ? "+" : outflow ? "−" : ""}{formatCurrency(item.amount, language, item.currency)}</td><td><div className="row-actions">{item.planned && <button className="text-button" onClick={() => confirmPlannedTransaction(item)}>{t("confirm")}</button>}<button className="icon-button" aria-label={t("edit")} onClick={() => { setConfirming(false); setEditing(item); }}><Pencil size={15}/></button><button className="icon-button danger" aria-label={t("delete")} onClick={() => remove(item.id)}><Trash2 size={15}/></button></div></td></tr>; })}</tbody></table> : <EmptyState title={t(data.transactions.length && filtersActive ? "noFilteredEntries" : "noTransactions")} actionLabel={t("addFirst")} onAction={() => { setConfirming(false); setEditing(null); }} />}</section>
     {editing !== undefined && <TransactionForm data={data} value={editing ?? undefined} confirming={confirming} onClose={() => { setEditing(undefined); setConfirming(false); }} onSave={onSave} />}
   </>;
 }

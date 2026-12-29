@@ -83,7 +83,9 @@ ContaMì/
 │   │   ├── migrations.ts               # migrazione workbook v1–v15 → v16, inclusi valori acqua conservativi
 │   │   ├── models.ts                   # schema Zod v16 e modello finanziario
 │   │   ├── uuidRepair.ts               # unicità UUID e riallineamento conservativo dei collegamenti
-│   │   └── rollover.ts                 # passaggio d’anno, rendimenti e saldo quote noti, rate e affitti
+│   │   ├── yearBoundary.ts             # perimetro data di addebito e mesi visibili
+│   │   ├── futurePostings.ts            # movimenti futuri e riferimenti da mantenere
+│   │   └── rollover.ts                 # passaggio d’anno, saldi al 31/12, movimenti futuri, rate e affitti
 │   ├── infrastructure/
 │   │   ├── pdf/
 │   │   │   ├── PropertyReportDocument.ts # documento HTML/CSS per report immobili
@@ -262,6 +264,8 @@ ContaMì/
 │       ├── overviewTransactions.test.ts  # liste recenti alla data odierna / as-of-today lists
 │       ├── propertyIndicators.test.ts    # indicatori residenza bilingui / bilingual residence indicators
 │       ├── uuidRepair.test.ts             # collisioni UUID e collegamenti conservati
+│       ├── yearBoundary.test.ts         # date di addebito future, saldi e collegamenti
+│       ├── yearBoundaryView.test.tsx    # gennaio successivo, KPI e filtro IT/EN
 │       └── rollover.test.ts             # nuovo anno, riconciliazione e rate a cavallo d’anno
 ├── AGENTS.md                            # regole per agenti e maintainer
 ├── .node-version                        # baseline Node.js unica per locale e GitHub Actions
