@@ -355,7 +355,7 @@ export function createPropertyReport(
     totalCondominiumMovementCount: allCondominiumMovements.length,
     condominiumMovementsTruncated: allCondominiumMovements.length > PROPERTY_REPORT_DETAIL_LIMIT,
     heatingReadings: heatingReadingsForProperty(data, property.id).filter((reading) => scope === "current-year"
-      ? reading.year === data.meta.activeYear : reading.year <= data.meta.activeYear),
+      ? reading.periodEnd.startsWith(String(data.meta.activeYear)) : reading.periodEnd <= endOfActiveYear),
     movements,
     totalMovementCount: economicEntries.length,
     movementsTruncated: economicEntries.length > PROPERTY_REPORT_DETAIL_LIMIT,

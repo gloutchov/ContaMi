@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyFinanceCommand, computeDashboard, createEmptyFinanceData } from "../../src/domain/finance";
-import { financeDataSchema, propertyHeatingReadingSchema } from "../../src/domain/models";
+import { financeDataSchema, propertyHeatingReadingCommandSchema } from "../../src/domain/models";
+import { heatingCostsByYear } from "../../src/domain/propertyHeating";
 import { createPropertyReport } from "../../src/domain/propertyReport";
 import { createRolloverFinanceData } from "../../src/domain/rollover";
 import { buildPropertyReportHtml } from "../../src/infrastructure/pdf/PropertyReportDocument";
@@ -12,7 +13,10 @@ function fixture() {
     ownershipShare: 1, purchasePrice: 200_000, active: true, notes: "",
   } as const;
   data.properties.push(property);
-  const reading = { id: crypto.randomUUID(), propertyId: property.id, year: 2026, totalCost: 490.3 };
+  const reading = {
+    id: crypto.randomUUID(), propertyId: property.id, periodStart: "2026-01-01", periodEnd: "2026-06-30",
+    readingDate: "2026-08-15", measurementMode: "period_consumption" as const, totalCost: 490.3,
+  };
   return { data, property, reading };
 }
 
@@ -39,18 +43,26 @@ describe("condominium heating readings", () => {
     expect(computeDashboard(deleted)).toEqual(before);
   });
 
-  it("validates both shares to the cent and rejects duplicate years and non-residences", () => {
+  it("validates dates and shares and rejects overlapping periods and non-residences", () => {
     const { data, property, reading } = fixture();
-    expect(propertyHeatingReadingSchema.safeParse({ ...reading, totalCost: 0.3, voluntaryCost: 0.1, involuntaryCost: 0.2 }).success).toBe(true);
-    expect(propertyHeatingReadingSchema.safeParse({ ...reading, voluntaryCost: 200 }).success).toBe(false);
-    expect(propertyHeatingReadingSchema.safeParse({ ...reading, voluntaryCost: 200, involuntaryCost: 290.29 }).success).toBe(false);
-    expect(propertyHeatingReadingSchema.safeParse({ ...reading, totalCost: 0.001 }).success).toBe(false);
-    expect(propertyHeatingReadingSchema.safeParse({ ...reading, totalCost: -1 }).success).toBe(false);
+    const schema = propertyHeatingReadingCommandSchema;
+    expect(schema.safeParse({ ...reading, totalCost: 0.3, voluntaryCost: 0.1, involuntaryCost: 0.2 }).success).toBe(true);
+    expect(schema.safeParse({ ...reading, voluntaryCost: 200 }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, voluntaryCost: 200, involuntaryCost: 290.29 }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, totalCost: 0.001 }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, totalCost: -1 }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, readingDate: "2026-02-29" }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, periodStart: "2026-08-01" }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, periodEnd: "2027-01-01" }).success).toBe(false);
+    expect(schema.safeParse({ ...reading, readingDate: undefined, measurementMode: undefined }).success).toBe(false);
 
     const withReading = applyFinanceCommand(data, { type: "addPropertyHeatingReading", value: reading });
-    const duplicate = { ...reading, id: crypto.randomUUID() };
-    expect(() => applyFinanceCommand(withReading, { type: "addPropertyHeatingReading", value: duplicate })).toThrow("PROPERTY_HEATING_YEAR_EXISTS");
+    const duplicate = { ...reading, id: crypto.randomUUID(), periodStart: "2026-06-30", periodEnd: "2026-07-31" };
+    expect(() => applyFinanceCommand(withReading, { type: "addPropertyHeatingReading", value: duplicate })).toThrow("PROPERTY_HEATING_PERIOD_OVERLAP");
     expect(financeDataSchema.safeParse({ ...withReading, propertyHeatingReadings: [reading, duplicate] }).success).toBe(false);
+    const nonOverlapping = { ...duplicate, periodStart: "2026-07-01" };
+    const withTwoPeriods = applyFinanceCommand(withReading, { type: "addPropertyHeatingReading", value: nonOverlapping });
+    expect(heatingCostsByYear(withTwoPeriods.propertyHeatingReadings)).toEqual([{ year: 2026, value: 980.6 }]);
     expect(() => applyFinanceCommand(withReading, { type: "updateProperty", value: { ...property, usage: "rental" } })).toThrow("PROPERTY_HEATING_READING_IN_USE");
     const rental = applyFinanceCommand(data, { type: "updateProperty", value: { ...property, usage: "rental" } });
     expect(() => applyFinanceCommand(rental, { type: "addPropertyHeatingReading", value: reading })).toThrow("PROPERTY_NOT_RESIDENCE");
@@ -62,7 +74,10 @@ describe("condominium heating readings", () => {
     const { data, reading, property } = fixture();
     const withReading = applyFinanceCommand(data, { type: "addPropertyHeatingReading", value: reading });
     const next = createRolloverFinanceData(withReading);
-    const currentReading = { ...reading, id: crypto.randomUUID(), year: 2027, voluntaryCost: 300, involuntaryCost: 190.3 };
+    const currentReading = {
+      ...reading, id: crypto.randomUUID(), periodStart: "2027-01-01", periodEnd: "2027-06-30",
+      readingDate: "2027-08-15", voluntaryCost: 300, involuntaryCost: 190.3,
+    };
     const withBothReadings = applyFinanceCommand(next, { type: "addPropertyHeatingReading", value: currentReading });
     expect(createRolloverFinanceData(withBothReadings).propertyHeatingReadings).toEqual([reading, currentReading]);
     const report = createPropertyReport(withBothReadings, property.id, "current-year", ["Owner", "Co-owner"], "2027-12-31");

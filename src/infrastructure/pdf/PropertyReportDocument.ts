@@ -92,12 +92,12 @@ export function buildPropertyReportHtml(report: PropertyReport, language: Report
   const utilityRows = report.periods.map((period) => `<tr><td>${escapeHtml(periodLabel(period))}</td><td class="numeric">${escapeHtml(currency(period.electricityCost))}</td><td class="numeric">${escapeHtml(quantity(period.electricityConsumption, "kWh"))}</td><td class="numeric">${escapeHtml(currency(period.gasCost))}</td><td class="numeric">${escapeHtml(quantity(period.gasConsumption, "m³"))}</td><td class="numeric">${escapeHtml(currency(period.waterCost))}</td><td class="numeric">${escapeHtml(quantity(period.waterConsumption, "m³"))}</td><td class="numeric">${escapeHtml(currency(period.phoneInternetCost))}</td></tr>`).join("");
   const condominiumWaterRows = report.periods.map((period) => `<tr><td>${escapeHtml(periodLabel(period))}</td><td class="numeric">${escapeHtml(quantity(period.condominiumColdWaterConsumption, "m³"))}</td><td class="numeric">${escapeHtml(quantity(period.condominiumHotWaterConsumption, "m³"))}</td><td class="numeric">${escapeHtml(currency(period.condominiumWaterCost))}</td></tr>`).join("");
   const heatingCostCell = (value: number | undefined) => `<td class="numeric">${value === undefined ? "—" : escapeHtml(currency(value))}</td>`;
-  const heatingRows = report.heatingReadings.map((reading) => `<tr><td>${reading.year}</td>${heatingCostCell(reading.totalCost)}${heatingCostCell(reading.voluntaryCost)}${heatingCostCell(reading.involuntaryCost)}</tr>`).join("");
+  const heatingRows = report.heatingReadings.map((reading) => `<tr><td>${escapeHtml(date(reading.periodStart))} – ${escapeHtml(date(reading.periodEnd))}</td>${heatingCostCell(reading.totalCost)}${heatingCostCell(reading.involuntaryCost)}${heatingCostCell(reading.voluntaryCost)}</tr>`).join("");
   const heatingSection = heatingRows ? section(t("propertyReportCondominiumHeating"), `
-    <table class="report-table"><thead><tr><th>${escapeHtml(t("propertyReportYear"))}</th>
+    <table class="report-table"><thead><tr><th>${escapeHtml(t("propertyReportPeriod"))}</th>
     <th class="numeric">${escapeHtml(t("propertyReportInformationalCost"))}</th>
-    <th class="numeric">${escapeHtml(t("propertyReportVoluntaryHeating"))}</th>
-    <th class="numeric">${escapeHtml(t("propertyReportInvoluntaryHeating"))}</th></tr></thead>
+    <th class="numeric">${escapeHtml(t("propertyReportInvoluntaryHeating"))}</th>
+    <th class="numeric">${escapeHtml(t("propertyReportVoluntaryHeating"))}</th></tr></thead>
     <tbody>${heatingRows}</tbody></table>`, t("propertyReportCondominiumHeatingNote")) : "";
   const forecastRows = report.forecastExpenses.length ? report.forecastExpenses.map((item) => `<tr><td>${escapeHtml(date(item.date))}</td><td>${escapeHtml(item.description)}</td><td class="numeric">${escapeHtml(currency(item.amount))}</td></tr>`).join("") : emptyRow(3);
   const marketRows = report.periods.map((period) => `<tr><td>${escapeHtml(periodLabel(period))}</td><td class="numeric">${period.marketValue === undefined ? "-" : escapeHtml(currency(period.marketValue))}</td></tr>`).join("");

@@ -93,8 +93,9 @@ export function PropertiesView({ data, onSave, onGenerateReport }: { data: Finan
         onEditWaterReading={editWaterReading} onDeleteWaterReading={deleteWaterReading}
         onEditHeatingReading={setEditingHeatingReading} onDeleteHeatingReading={deleteHeatingReading} />
     </DetailDialog>}
-    {selected && editingHeatingReading !== undefined && <PropertyHeatingReadingForm data={data} propertyId={selected.id}
-      value={editingHeatingReading ?? undefined} onClose={() => setEditingHeatingReading(undefined)} onSave={onSave} />}
+    {selected && editingHeatingReading !== undefined && <PropertyHeatingReadingForm data={data} initialPropertyId={selected.id}
+      value={editingHeatingReading ?? undefined} onClose={() => setEditingHeatingReading(undefined)} onSave={onSave}
+      onSaved={(id) => { setSelected(data.properties.find((property) => property.id === id)); setEditingHeatingReading(undefined); }} />}
     {editingProperty !== undefined && <PropertyForm value={editingProperty ?? undefined} onClose={() => setEditingProperty(undefined)} onSave={onSave} />}
     {editingEntry !== undefined && <PropertyEntryForm data={data} value={editingEntry ?? undefined} initialPropertyId={entryPropertyId} onClose={() => { setEditingEntry(undefined); setEntryPropertyId(undefined); }} onSave={onSave} />}
     {editingPropertyExpense !== undefined && <PropertyExpenseForm data={data} mode={propertyExpenseMode} value={editingPropertyExpense ?? undefined} initialPropertyId={entryPropertyId} onClose={() => { setEditingPropertyExpense(undefined); setEntryPropertyId(undefined); }} onSave={onSave} />}

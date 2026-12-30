@@ -149,7 +149,7 @@ function addSchemaSheet(workbook: ExcelJS.Workbook): void {
     Transactions: ["Entrate, uscite e trasferimenti, inclusi quelli interni tra conto e Cassa.", "Income, expenses, and transfers, including internal account-to-cash-register transfers."],
     Properties: ["Anagrafica degli immobili.", "Property registry."],
     "Property Entries": ["Entrate, spese, valutazioni e consumi degli immobili.", "Property income, expenses, valuations and consumption."],
-    "Property Heating Readings": ["Costi annuali informativi del riscaldamento condominiale, con quote volontaria e involontaria facoltative.", "Informational annual condominium heating costs, with an optional voluntary and involuntary split."],
+    "Property Heating Readings": ["Periodi, rilevazioni e costi informativi del riscaldamento condominiale, con riparto facoltativo.", "Condominium heating periods, readings and informational costs, with an optional split."],
     "Property Water Readings": ["Letture statistiche di acqua fredda e calda già incluse nelle spese condominiali.", "Statistical cold and hot water readings already included in condominium charges."],
     Investments: ["Anagrafica di investimenti e pensioni integrative, con pensioni raccoglitore e comparti collegati.", "Investment and private-pension registry, including pension collectors and linked compartments."],
     "Investment Entries": ["Versamenti, liquidazioni, valutazioni e rilevazioni delle quote di investimenti e comparti pensione.", "Contributions, liquidations, valuations, and unit snapshots for investments and pension compartments."],

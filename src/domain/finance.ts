@@ -18,9 +18,8 @@ import {
 import { investmentUnitTimeline, isInvestmentCorrectionKind, portfolioValues } from "./investments";
 import type { AnnualSummary, FinanceData } from "./models";
 import { FINANCE_SCHEMA_VERSION, financeDataSchema } from "./models";
-import { heatingReadingForYear } from "./propertyHeating";
+import { propertyReadingOverlaps } from "./propertyReadingPeriods";
 import { repairOperationalData } from "./operationalDataRepair";
-import { waterReadingOverlaps } from "./propertyWater";
 import { confirmedVehicleEntries } from "./vehicleEntries";
 import { financeDataThroughYearEnd, throughActiveYear } from "./yearBoundary";
 import { createExpenseSchedule, prepareExpenseOccurrence, syncExplicitExpenseLink } from "./recurringExpenses";
@@ -80,7 +79,7 @@ function ensureValidPropertyWaterReading(
   const property = data.properties.find((item) => item.id === reading.propertyId);
   if (!property) throw new Error("PROPERTY_NOT_FOUND");
   if (property.usage !== "residence") throw new Error("PROPERTY_NOT_RESIDENCE");
-  if (waterReadingOverlaps(data.propertyWaterReadings, reading)) throw new Error("PROPERTY_WATER_PERIOD_OVERLAP");
+  if (propertyReadingOverlaps(data.propertyWaterReadings, reading)) throw new Error("PROPERTY_WATER_PERIOD_OVERLAP");
 }
 
 function replace<T extends { id: string }>(collection: T[], value: T): void {
@@ -502,12 +501,11 @@ function applyFinanceCommandInPlace(next: FinanceData, command: FinanceCommand):
       break;
     case "addPropertyHeatingReading":
     case "updatePropertyHeatingReading": {
-      const { id, propertyId, year } = command.value;
+      const { id, propertyId } = command.value;
       const property = next.properties.find((item) => item.id === propertyId);
       if (!property) throw new Error("PROPERTY_NOT_FOUND");
       if (property.usage !== "residence") throw new Error("PROPERTY_NOT_RESIDENCE");
-      const existing = heatingReadingForYear(next, propertyId, year);
-      if (existing && existing.id !== id) throw new Error("PROPERTY_HEATING_YEAR_EXISTS");
+      if (propertyReadingOverlaps(next.propertyHeatingReadings, command.value)) throw new Error("PROPERTY_HEATING_PERIOD_OVERLAP");
       if (command.type === "addPropertyHeatingReading") {
         ensureUnique(next.propertyHeatingReadings, id);
         next.propertyHeatingReadings.push(command.value);

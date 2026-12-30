@@ -117,13 +117,3 @@ export function propertyWaterStatistics(
     hotClosingMeterReading: latestProgressive?.hotCubicMeters,
   };
 }
-
-export function waterReadingOverlaps(
-  readings: readonly PropertyWaterReading[],
-  candidate: PropertyWaterReading,
-): boolean {
-  return readings.some((reading) => reading.id !== candidate.id
-    && reading.propertyId === candidate.propertyId
-    && candidate.periodStart <= reading.periodEnd
-    && candidate.periodEnd >= reading.periodStart);
-}

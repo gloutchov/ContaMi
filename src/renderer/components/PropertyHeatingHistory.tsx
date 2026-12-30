@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { PropertyHeatingReading } from "../../domain/models";
 import { useI18n } from "../i18n/I18nContext";
-import { formatCurrency } from "../utils/format";
+import { formatCurrency, formatDate } from "../utils/format";
 
 export function PropertyHeatingHistory({ readings, onEdit, onDelete }: {
   readings: PropertyHeatingReading[];
@@ -14,9 +14,16 @@ export function PropertyHeatingHistory({ readings, onEdit, onDelete }: {
   return <section className="detail-history-section" aria-label={t("heatingReadingHistory")}>
     <h3>{t("heatingReadingHistory")}</h3>
     {readings.length ? <div className="detail-table"><table className="data-table">
-      <thead><tr><th>{t("year")}</th><th>{t("heatingTotalCost")}</th><th>{t("heatingVoluntaryCost")}</th><th>{t("heatingInvoluntaryCost")}</th><th /></tr></thead>
+      <thead><tr>
+        <th>{t("waterReadingPeriodStart")}</th><th>{t("waterReadingPeriodEnd")}</th>
+        <th>{t("waterReadingDate")}</th><th>{t("waterMeasurementMode")}</th>
+        <th>{t("heatingTotalCost")}</th><th>{t("heatingInvoluntaryCost")}</th><th>{t("heatingVoluntaryCost")}</th><th />
+      </tr></thead>
       <tbody>{readings.map((reading) => <tr key={reading.id}>
-        <td>{reading.year}</td><td>{cost(reading.totalCost)}</td><td>{cost(reading.voluntaryCost)}</td><td>{cost(reading.involuntaryCost)}</td>
+        <td>{formatDate(reading.periodStart, language)}</td><td>{formatDate(reading.periodEnd, language)}</td>
+        <td>{reading.readingDate ? formatDate(reading.readingDate, language) : "—"}</td>
+        <td>{reading.measurementMode ? t(reading.measurementMode === "period_consumption" ? "waterPeriodConsumption" : "waterMeterReading") : "—"}</td>
+        <td>{cost(reading.totalCost)}</td><td>{cost(reading.involuntaryCost)}</td><td>{cost(reading.voluntaryCost)}</td>
         <td><div className="row-actions">
           <button className="icon-button" aria-label={t("edit")} onClick={() => onEdit(reading)}><Pencil size={14} /></button>
           <button className="icon-button danger" aria-label={t("delete")} onClick={() => onDelete(reading.id)}><Trash2 size={14} /></button>

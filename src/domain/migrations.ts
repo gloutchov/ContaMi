@@ -172,8 +172,16 @@ export function migrateFinanceData(rawValue: unknown): FinanceData {
     throw new Error("INVALID_WORKBOOK_SCHEMA");
   }
   if (version === FINANCE_SCHEMA_VERSION) return financeDataSchema.parse(raw);
-  // Condominium expenses from older workbooks contain no explicit heating breakdown.
-  raw.propertyHeatingReadings = [];
+  if (version === 17) {
+    if (!Array.isArray(raw.propertyHeatingReadings)) throw new Error("INVALID_WORKBOOK_SCHEMA");
+    raw.propertyHeatingReadings = raw.propertyHeatingReadings.map((item) => {
+      if (!item || typeof item !== "object" || !Number.isInteger(item.year)) throw new Error("INVALID_WORKBOOK_SCHEMA");
+      const { year, ...reading } = item;
+      return { ...reading, periodStart: `${year}-01-01`, periodEnd: `${year}-12-31` };
+    });
+  } else {
+    raw.propertyHeatingReadings = [];
+  }
   if (version >= 14) {
     meta.schemaVersion = FINANCE_SCHEMA_VERSION;
     return financeDataSchema.parse(raw);
