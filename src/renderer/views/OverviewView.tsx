@@ -1,19 +1,19 @@
 import { ArrowDownRight, ArrowUpRight, Banknote, Building2, CalendarClock, Landmark, PiggyBank, ShieldCheck, UsersRound, WalletCards } from "lucide-react";
-import { useId } from "react";
 import type { FinanceSnapshot } from "../../shared/contracts";
 import { HistoryChart } from "../components/HistoryChart";
 import { KpiCard } from "../components/KpiCard";
 import { PageHeader } from "../components/PageHeader";
 import { useI18n } from "../i18n/I18nContext";
 import { formatCurrency, formatDate, todayIso } from "../utils/format";
+import { relativeComparisonTone } from "../utils/comparisonCharts";
 import { recentRecurringExpensesAsOf, recentTransactionsAsOf } from "../utils/overviewTransactions";
 import { throughActiveYear } from "../../domain/yearBoundary";
 
 export function OverviewView({ snapshot, onCreate, onOpen }: { snapshot: FinanceSnapshot; onCreate: () => void; onOpen: () => void }) {
   const { t, language } = useI18n();
-  const categoryGradientId = useId().replaceAll(":", "");
   const { metrics, data } = snapshot;
-  const categoriesMax = metrics.categories[0]?.amount ?? 1;
+  const categoriesMax = Math.max(0, ...metrics.categories.map((item) => item.amount));
+  const categoriesMin = Math.min(...metrics.categories.map((item) => item.amount));
   const months = metrics.months.map((item) => ({ ...item, label: new Intl.DateTimeFormat(language === "it" ? "it-IT" : "en-GB", { month: "short" }).format(new Date(`${item.month}-01T12:00:00Z`)) }));
   const today = throughActiveYear(data, todayIso());
   const recent = recentTransactionsAsOf(data.transactions, today);
@@ -42,7 +42,7 @@ export function OverviewView({ snapshot, onCreate, onOpen }: { snapshot: Finance
     </section>
     <section className="dashboard-grid">
       <article className="panel"><div className="panel-header"><h2>{t("cashFlow")}</h2><div className="legend"><span><i className="legend-dot legend-dot-income" />{t("income")}</span><span><i className="legend-dot legend-dot-expense" />{t("expenses")}</span></div></div><div className="chart-wrap"><HistoryChart ariaLabel={t("cashFlow")} data={months} detail={false} showLegend={false} type="area" xKey="label" series={[{ key: "income", label: t("income"), color: "#45b98d", areaColor: "#72d5b0", areaOpacity: 0.35 }, { key: "expenses", label: t("expenses"), color: "#f48572", areaOpacity: 0.25 }]} format={(value) => formatCurrency(value, language)} /></div></article>
-      <article className="panel"><div className="panel-header"><h2>{t("spendingByCategory")}</h2></div>{metrics.categories.length ? <div className="category-bars">{metrics.categories.map((item, index) => { const percentage = categoriesMax > 0 ? Math.min(100, Math.max(5, item.amount / categoriesMax * 100)) : 5; const gradientId = `${categoryGradientId}-category-${index}`; return <div className="category-row" key={item.id}><div><span>{language === "it" ? item.nameIt : item.nameEn}</span><strong>{formatCurrency(item.amount, language)}</strong></div><div className="bar-track"><svg key={`${item.id}-${item.amount}`} viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id={gradientId} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="var(--mint)" /><stop offset="1" stopColor="var(--navy-2)" /></linearGradient></defs><rect className="category-bar-fill" fill={`url(#${gradientId})`} height="7" rx="3.5" width={percentage} /></svg></div></div>; })}</div> : <p className="empty-state">{t("noData")}</p>}</article>
+      <article className="panel"><div className="panel-header"><h2>{t("spendingByCategory")}</h2></div>{metrics.categories.length ? <div className="category-bars">{metrics.categories.map((item) => { const percentage = categoriesMax > 0 ? item.amount / categoriesMax * 100 : 0; const tone = relativeComparisonTone(item.amount, categoriesMin, categoriesMax); return <div className="category-row" key={item.id}><div><span>{language === "it" ? item.nameIt : item.nameEn}</span><strong>{formatCurrency(item.amount, language)}</strong></div><div className="bar-track"><svg key={`${item.id}-${item.amount}`} viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><rect className={`category-bar-fill trend-cost-${tone}`} height="7" rx="0" width={percentage} /></svg></div></div>; })}</div> : <p className="empty-state">{t("noData")}</p>}</article>
     </section>
     <section className="panel table-panel section-gap"><div className="panel-header"><h2>{t("recentTransactions")}</h2></div>{recent.length ? <table className="data-table"><thead><tr><th>{t("date")}</th><th>{t("description")}</th><th>{t("category")}</th><th>{t("amount")}</th></tr></thead><tbody>{recent.map((item) => <tr key={item.id}><td>{formatDate(item.date, language)}</td><td>{item.description}</td><td><span className="pill">{categoryName(item.categoryId)}</span></td><td className={item.kind === "income" ? "amount-income" : "amount-expense"}>{item.kind === "income" ? "+" : "−"}{formatCurrency(item.amount, language)}</td></tr>)}</tbody></table> : <p className="empty-inline">{t("noRecentTransactions")}</p>}</section>
     <section className="panel table-panel section-gap"><div className="panel-header"><h2>{t("recentRecurringExpenses")}</h2></div>{recentRecurringExpenses.length ? <table className="data-table"><thead><tr><th>{t("date")}</th><th>{t("description")}</th><th>{t("category")}</th><th>{t("amount")}</th></tr></thead><tbody>{recentRecurringExpenses.map((item) => <tr className="recurring-row" key={item.id}><td>{formatDate(item.date, language)}</td><td>{item.description}<span className="pill recurring-badge">{t("recurringBadge")}</span></td><td><span className="pill">{categoryName(item.categoryId)}</span></td><td className="amount-expense">−{formatCurrency(item.amount, language)}</td></tr>)}</tbody></table> : <p className="empty-inline">{t("noRecentRecurringExpenses")}</p>}</section>

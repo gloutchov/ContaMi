@@ -145,6 +145,8 @@ Il dettaglio può essere filtrato su tutti i dodici mesi dell’anno attivo e pe
 
 Per un immobile in affitto, la card mostra anche il grafico del **rendimento annuo** e il dettaglio aggiunge sotto al valore commerciale il **rendimento percentuale mensile**. Il rendimento del mese è `(affitti confermati di competenza − spese immobiliari confermate) / valore commerciale di riferimento`; non è annualizzato. Un affitto pagato in ritardo resta nel mese di scadenza. Pianificazioni e valori immobiliari nulli non generano punti. Il tooltip espone entrate, spese e valore usati nel calcolo; la percentuale non cambia applicando la medesima quota di proprietà a numeratore e denominatore.
 
+I grafici compatti a colonne di costi e consumi e le barre orizzontali delle spese per categoria nella Panoramica usano gli stessi colori del confronto costo/km: minimo verde, valori intermedi arancioni, massimo rosso; i valori uguali condividono il colore e una serie costante è verde. Il colore confronta i valori registrati del singolo grafico, non un budget né un giudizio di efficienza. I grafici di entrate/uscite, rendimenti e valori patrimoniali conservano le proprie legende.
+
 ### Report per i proprietari
 
 Apri il dettaglio dell’immobile e scegli **Report immobile**. Puoi preparare il documento per l’**Anno corrente** oppure per l’**Intera storia**, indicare i nomi dei due proprietari e scegliere **Stampa** o **Salva PDF**. I nomi servono soltanto al documento e non vengono salvati nel workbook; le percentuali derivano dalla quota di proprietà dell’immobile e dal suo complemento.

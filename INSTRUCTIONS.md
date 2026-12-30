@@ -132,6 +132,8 @@ Details can be filtered across all twelve months of the active year and by descr
 
 For a rental property, the card also shows an **annual return** chart and the detail adds the **monthly percentage return** below commercial value. Monthly yield is `(confirmed rent income for the due period − confirmed property expenses) / reference commercial value`; it is not annualized. Late rent therefore remains in its due month. Planned rows and missing or zero property values do not create points. The tooltip exposes income, expenses, and the value used by the calculation; applying the same ownership share to numerator and denominator does not change the percentage.
 
+Compact single-series cost and consumption bar charts and Overview spending-by-category bars use the same colours as the cost-per-km comparison: green for the minimum, orange for intermediate values, red for the maximum; ties share a colour and a constant series is green. Colours compare the recorded values in each individual chart, not a budget or an efficiency judgement. Income/expense, return and asset value charts retain their own legends.
+
 ### Owner reports
 
 Open the property details and choose **Property report**. Select **Current year** or **Full history**, enter the two owners’ names, and choose **Print** or **Save PDF**. Names are used only in the document and are not saved to the workbook; percentages come from the property’s ownership share and its complement.
