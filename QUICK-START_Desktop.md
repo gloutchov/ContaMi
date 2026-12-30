@@ -12,7 +12,7 @@
 6. Usa **Ricorrenze** per le scadenze e **Spese condivise** per gli importi ripartiti. In una ricorrenza di spesa puoi scegliere **Condividi ogni scadenza**; da una Transazione o Spesa condivisa puoi scegliere **Rendi ricorrente la spesa**, anche in modifica. Le scadenze condivise compaiono subito come **Previste**; usa **Conferma** al pagamento. **Azzera filtri** è disponibile anche in Ricorrenze. **Cambia tariffa** modifica solo le scadenze pianificate dalla data scelta; le operazioni confermate restano nello storico.
 7. Controlla valori e rendimenti nelle schede. Il risultato complessivo è distinto dal rendimento del periodo; una valutazione mancante resta una lacuna e le Correzioni non diventano rendimento.
 
-Nella candidata **1.30.0**, apri **Immobili**, seleziona la **Residenza** e scegli **Lettura Riscaldamento** per registrare il periodo, la rilevazione e il costo dal consuntivo del condominio, con riparto facoltativo.
+Dalla versione **1.30.0**, apri **Immobili**, seleziona la **Residenza** e scegli **Lettura Riscaldamento** per registrare il periodo, la rilevazione e il costo dal consuntivo del condominio, con riparto facoltativo.
 
 ### Stampare o salvare un report
 
@@ -40,7 +40,7 @@ Dalla versione **1.28.0**, usa **Mostra investimenti chiusi** o **Mostra compart
 6. Use **Recurring items** for schedules and **Shared expenses** for split amounts. Choose **Share every occurrence** on an expense plan, or **Make this expense recurring** on a Transaction or Shared expense, including when editing. Shared occurrences appear immediately as **Planned**; use **Confirm** when paid. **Reset filters** is also available in Recurring. **Change rate** affects only planned occurrences from the selected date; confirmed records remain in history.
 7. Review values and returns on the cards. Overall result differs from period return; a missing valuation remains a gap, and Corrections do not become return.
 
-In candidate version **1.30.0**, open **Properties**, select the **Residence**, and choose **Heating reading** to record the period, meter reading details, and cost from the condominium statement, with an optional cost split.
+Since version **1.30.0**, open **Properties**, select the **Residence**, and choose **Heating reading** to record the period, meter reading details, and cost from the condominium statement, with an optional cost split.
 
 ### Print or save a report
 
