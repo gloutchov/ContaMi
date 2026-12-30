@@ -578,6 +578,11 @@ export function deleteLinkedEntity(data: FinanceData, entity: string, id: string
     data.propertyWaterReadings = data.propertyWaterReadings.filter((candidate) => candidate.id !== id);
     return;
   }
+  if (entity === "propertyHeatingReading") {
+    if (!data.propertyHeatingReadings.some((candidate) => candidate.id === id)) throw new Error("ENTITY_NOT_FOUND");
+    data.propertyHeatingReadings = data.propertyHeatingReadings.filter((candidate) => candidate.id !== id);
+    return;
+  }
   if (entity === "investmentEntry") {
     const item = data.investmentEntries.find((candidate) => candidate.id === id);
     if (!item) throw new Error("ENTITY_NOT_FOUND");
@@ -606,6 +611,7 @@ export function deleteLinkedEntity(data: FinanceData, entity: string, id: string
     transactionIds.forEach((transactionId) => deleteLinkedEntity(data, "transaction", transactionId));
     data.propertyEntries = data.propertyEntries.filter((item) => item.propertyId !== id);
     data.propertyWaterReadings = data.propertyWaterReadings.filter((item) => item.propertyId !== id);
+    data.propertyHeatingReadings = data.propertyHeatingReadings.filter((item) => item.propertyId !== id);
     data.recurringItems = data.recurringItems.filter((item) => item.propertyId !== id);
     data.recurringRateChanges = data.recurringRateChanges.filter((item) => !recurringIds.has(item.recurringId));
     data.properties = data.properties.filter((item) => item.id !== id);

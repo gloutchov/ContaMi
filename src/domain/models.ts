@@ -15,6 +15,9 @@ export const investmentQuantitySchema = z.number().finite().nonnegative().max(1_
 const signedMoney = z.number().finite().min(-1_000_000_000_000).max(1_000_000_000_000);
 const text = z.string().trim().min(1).max(240);
 const notes = z.string().trim().max(2_000).default("");
+const calendarYear = z.number().int().min(1900).max(9999);
+
+export const FINANCE_SCHEMA_VERSION = 18;
 
 export const categorySchema = z.object({
   id,
@@ -145,13 +148,47 @@ export const propertyEntrySchema = z.object({
   }
 });
 
+const heatingCost = money.refine((value) => value === Number(value.toFixed(2)), "At most two decimal places");
+const heatingDate = z.iso.date().refine((value) => calendarYear.safeParse(Number(value.slice(0, 4))).success, "Date outside the supported years");
+const measurementMode = z.enum(["period_consumption", "meter_reading"]);
+
+export const propertyHeatingReadingSchema = z.object({
+  id,
+  propertyId: id,
+  periodStart: heatingDate,
+  periodEnd: heatingDate,
+  readingDate: heatingDate.optional(),
+  measurementMode: measurementMode.optional(),
+  totalCost: heatingCost,
+  voluntaryCost: heatingCost.optional(),
+  involuntaryCost: heatingCost.optional(),
+}).superRefine(({ periodStart, periodEnd, readingDate, measurementMode, totalCost, voluntaryCost, involuntaryCost }, context) => {
+  if (periodStart > periodEnd || periodStart.slice(0, 4) !== periodEnd.slice(0, 4)) {
+    context.addIssue({ code: "custom", message: "A heating period must be ordered within one calendar year", path: ["periodEnd"] });
+  }
+  if ((readingDate === undefined) !== (measurementMode === undefined)) {
+    context.addIssue({ code: "custom", message: "Heating reading date and measurement type must be provided together", path: ["readingDate"] });
+  }
+  if (voluntaryCost === undefined && involuntaryCost === undefined) return;
+  if (voluntaryCost === undefined || involuntaryCost === undefined) {
+    context.addIssue({ code: "custom", message: "Both heating shares are required", path: ["involuntaryCost"] });
+  } else if (Math.round(voluntaryCost * 100) + Math.round(involuntaryCost * 100) !== Math.round(totalCost * 100)) {
+    context.addIssue({ code: "custom", message: "Heating shares must match the total cost", path: ["involuntaryCost"], params: { splitMismatch: true } });
+  }
+});
+
+export const propertyHeatingReadingCommandSchema = propertyHeatingReadingSchema.safeExtend({
+  readingDate: heatingDate,
+  measurementMode,
+});
+
 export const propertyWaterReadingSchema = z.object({
   id,
   propertyId: id,
   periodStart: isoDate,
   periodEnd: isoDate,
   readingDate: isoDate,
-  measurementMode: z.enum(["period_consumption", "meter_reading"]),
+  measurementMode,
   coldCubicMeters: waterCubicMeters,
   hotCubicMeters: waterCubicMeters,
   totalCost: waterMoney,
@@ -425,8 +462,8 @@ export const vehicleAnnualSummarySchema = z.object({
 
 export const financeDataSchema = z.object({
   meta: z.object({
-    schemaVersion: z.literal(16),
-    activeYear: z.number().int().min(1900).max(9999),
+    schemaVersion: z.literal(FINANCE_SCHEMA_VERSION),
+    activeYear: calendarYear,
     createdAt: isoTimestamp,
     updatedAt: isoTimestamp,
   }),
@@ -439,6 +476,7 @@ export const financeDataSchema = z.object({
   properties: z.array(propertySchema).max(10_000),
   propertyEntries: z.array(propertyEntrySchema).max(1_000_000),
   propertyWaterReadings: z.array(propertyWaterReadingSchema).max(1_000_000),
+  propertyHeatingReadings: z.array(propertyHeatingReadingSchema).max(1_000_000),
   investments: z.array(investmentSchema).max(100_000),
   investmentEntries: z.array(investmentEntrySchema).max(1_000_000),
   recurringItems: z.array(recurringItemSchema).max(100_000),
@@ -452,6 +490,20 @@ export const financeDataSchema = z.object({
   vehicleAnnualSummaries: z.array(vehicleAnnualSummarySchema).max(100_000),
 }).superRefine((value, context) => {
   const properties = new Map(value.properties.map((property) => [property.id, property]));
+  const heatingReadings = value.propertyHeatingReadings.map((reading, index) => ({ reading, index }))
+    .sort((left, right) => left.reading.propertyId.localeCompare(right.reading.propertyId)
+      || left.reading.periodStart.localeCompare(right.reading.periodStart));
+  let latestEnd = "";
+  for (const [position, { reading, index }] of heatingReadings.entries()) {
+    if (properties.get(reading.propertyId)?.usage !== "residence") {
+      context.addIssue({ code: "custom", message: "A heating reading must reference a residence", path: ["propertyHeatingReadings", index, "propertyId"] });
+    }
+    if (heatingReadings[position - 1]?.reading.propertyId !== reading.propertyId) latestEnd = "";
+    if (reading.periodStart <= latestEnd) {
+      context.addIssue({ code: "custom", message: "Heating-reading periods cannot overlap", path: ["propertyHeatingReadings", index, "periodStart"] });
+    }
+    if (reading.periodEnd > latestEnd) latestEnd = reading.periodEnd;
+  }
   const waterReadingsByProperty = new Map<string, Array<{ reading: PropertyWaterReading; index: number }>>();
   for (const [index, reading] of value.propertyWaterReadings.entries()) {
     const property = properties.get(reading.propertyId);
@@ -552,6 +604,7 @@ export type Transaction = z.infer<typeof transactionSchema>;
 export type Property = z.infer<typeof propertySchema>;
 export type PropertyEntry = z.infer<typeof propertyEntrySchema>;
 export type PropertyWaterReading = z.infer<typeof propertyWaterReadingSchema>;
+export type PropertyHeatingReading = z.infer<typeof propertyHeatingReadingSchema>;
 export type Investment = z.infer<typeof investmentSchema>;
 export type InvestmentEntry = z.infer<typeof investmentEntrySchema>;
 export type RecurringItem = z.infer<typeof recurringItemSchema>;

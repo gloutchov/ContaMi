@@ -56,7 +56,7 @@ describe("recurring expense workbook persistence", () => {
     const legacyBytes = await readFile(file);
     const migrated = await repository.loadWithUuidRepair(file);
     expect(migrated.migratedSchema).toBe(true);
-    expect(migrated.data.meta.schemaVersion).toBe(16);
+    expect(migrated.data.meta.schemaVersion).toBe(18);
     expect(migrated.data.recurringItems[0].shared).toBeUndefined();
     expect(migrated.data.transactions).toEqual(data.transactions);
     expect(migrated.data.sharedExpenses).toEqual(data.sharedExpenses);

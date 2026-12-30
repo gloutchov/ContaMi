@@ -17,9 +17,9 @@ import {
 } from "./linkedRecords";
 import { investmentUnitTimeline, isInvestmentCorrectionKind, portfolioValues } from "./investments";
 import type { AnnualSummary, FinanceData } from "./models";
-import { financeDataSchema } from "./models";
+import { FINANCE_SCHEMA_VERSION, financeDataSchema } from "./models";
+import { propertyReadingOverlaps } from "./propertyReadingPeriods";
 import { repairOperationalData } from "./operationalDataRepair";
-import { waterReadingOverlaps } from "./propertyWater";
 import { confirmedVehicleEntries } from "./vehicleEntries";
 import { financeDataThroughYearEnd, throughActiveYear } from "./yearBoundary";
 import { createExpenseSchedule, prepareExpenseOccurrence, syncExplicitExpenseLink } from "./recurringExpenses";
@@ -47,7 +47,7 @@ export function createEmptyFinanceData(year = new Date().getFullYear()): Finance
   const category = (nameIt: string, nameEn: string, kind: "income" | "expense" | "both") => ({ id: randomUUID(), nameIt, nameEn, kind, active: true });
   const payment = (name: string, kind: "cash" | "card" | "bank_transfer" | "direct_debit" | "digital_wallet" | "other") => ({ id: randomUUID(), name, kind, active: true });
   return financeDataSchema.parse({
-    meta: { schemaVersion: 16, activeYear: year, createdAt: timestamp, updatedAt: timestamp },
+    meta: { schemaVersion: FINANCE_SCHEMA_VERSION, activeYear: year, createdAt: timestamp, updatedAt: timestamp },
     categories: [
       category("Stipendio", "Salary", "income"), category("Affitti", "Rent income", "income"),
       category("Alimentari", "Groceries", "expense"), category("Casa", "Home", "expense"),
@@ -61,7 +61,8 @@ export function createEmptyFinanceData(year = new Date().getFullYear()): Finance
     ],
     investmentTypes: structuredClone(DEFAULT_INVESTMENT_TYPES),
     taxTypes: structuredClone(DEFAULT_TAX_TYPES),
-    accounts: [], transactions: [], properties: [], propertyEntries: [], propertyWaterReadings: [], investments: [], investmentEntries: [],
+    accounts: [], transactions: [], properties: [], propertyEntries: [], propertyWaterReadings: [], propertyHeatingReadings: [],
+    investments: [], investmentEntries: [],
     recurringItems: [], recurringRateChanges: [], sharedExpenses: [], vehicles: [], vehicleEntries: [], annualSummaries: [],
     propertyAnnualSummaries: [], investmentAnnualSummaries: [], vehicleAnnualSummaries: [],
   });
@@ -78,7 +79,7 @@ function ensureValidPropertyWaterReading(
   const property = data.properties.find((item) => item.id === reading.propertyId);
   if (!property) throw new Error("PROPERTY_NOT_FOUND");
   if (property.usage !== "residence") throw new Error("PROPERTY_NOT_RESIDENCE");
-  if (waterReadingOverlaps(data.propertyWaterReadings, reading)) throw new Error("PROPERTY_WATER_PERIOD_OVERLAP");
+  if (propertyReadingOverlaps(data.propertyWaterReadings, reading)) throw new Error("PROPERTY_WATER_PERIOD_OVERLAP");
 }
 
 function replace<T extends { id: string }>(collection: T[], value: T): void {
@@ -449,6 +450,10 @@ function applyFinanceCommandInPlace(next: FinanceData, command: FinanceCommand):
     case "addProperty": ensureUnique(next.properties, command.value.id); next.properties.push(command.value); break;
     case "updateProperty":
       if (command.value.usage !== "residence"
+        && next.propertyHeatingReadings.some((reading) => reading.propertyId === command.value.id)) {
+        throw new Error("PROPERTY_HEATING_READING_IN_USE");
+      }
+      if (command.value.usage !== "residence"
         && next.propertyWaterReadings.some((reading) => reading.propertyId === command.value.id)) {
         throw new Error("PROPERTY_WATER_READING_IN_USE");
       }
@@ -494,6 +499,21 @@ function applyFinanceCommandInPlace(next: FinanceData, command: FinanceCommand):
       ensureValidPropertyWaterReading(next, command.value);
       replace(next.propertyWaterReadings, command.value);
       break;
+    case "addPropertyHeatingReading":
+    case "updatePropertyHeatingReading": {
+      const { id, propertyId } = command.value;
+      const property = next.properties.find((item) => item.id === propertyId);
+      if (!property) throw new Error("PROPERTY_NOT_FOUND");
+      if (property.usage !== "residence") throw new Error("PROPERTY_NOT_RESIDENCE");
+      if (propertyReadingOverlaps(next.propertyHeatingReadings, command.value)) throw new Error("PROPERTY_HEATING_PERIOD_OVERLAP");
+      if (command.type === "addPropertyHeatingReading") {
+        ensureUnique(next.propertyHeatingReadings, id);
+        next.propertyHeatingReadings.push(command.value);
+      } else {
+        replace(next.propertyHeatingReadings, command.value);
+      }
+      break;
+    }
     case "addPropertyEntryWithSharedExpense":
       ensureUnique(next.propertyEntries, command.value.entry.id);
       if (!next.properties.some((item) => item.id === command.value.entry.propertyId)) throw new Error("PROPERTY_NOT_FOUND");

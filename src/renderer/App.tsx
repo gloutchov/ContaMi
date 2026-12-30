@@ -54,6 +54,8 @@ function errorKey(error: unknown): TranslationKey {
   if (text.includes("ROLLOVER_COPY_NOT_ACTIVATED")) return "rolloverCopyNotActivated";
   if (text.includes("NUMBERS_MIRROR_FAILED")) return "mirrorWarning";
   if (text.includes("ENTITY_IN_USE")) return "entityInUse";
+  if (text.includes("PROPERTY_HEATING_READING_IN_USE")) return "heatingReadingInUse";
+  if (text.includes("PROPERTY_HEATING_PERIOD_OVERLAP")) return "heatingPeriodOverlap";
   if (text.includes("ACCOUNT_REQUIRED")
     || text.includes("ACCOUNT_PAYMENT_METHOD_MISMATCH")
     || text.includes("INVALID_INTERNAL_TRANSFER")

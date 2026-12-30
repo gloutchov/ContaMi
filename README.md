@@ -8,7 +8,7 @@
 
 [**Sito / Website**](https://contami.glaucosilvestri.it/) · [**Release e checksum / Releases and checksums**](https://github.com/gloutchov/Contami/releases) · [**Avvio rapido / Quick start**](QUICK-START_Desktop.md) · [**Manuale IT**](ISTRUZIONI.md) · [**User manual EN**](INSTRUCTIONS.md)
 
-> **Stato / Status:** alpha funzionante / functional alpha · **1.29.0 — versione sorgente candidata / candidate source version** · **Schema workbook / Workbook schema:** v16 · **Piattaforme / Platforms:** macOS 13+ e Windows x64 · **Licenza / License:** Apache-2.0. Release distribuite, pacchetti e checksum / Published releases, packages, and checksums. [Ultima release / Latest release](https://github.com/gloutchov/ContaMi/releases/latest).
+> **Stato / Status:** alpha funzionante / functional alpha · **1.30.0 — versione sorgente candidata / candidate source version** · **Schema workbook / Workbook schema:** v18 · **Piattaforme / Platforms:** macOS 13+ e Windows x64 · **Licenza / License:** Apache-2.0. Release distribuite, pacchetti e checksum / Published releases, packages, and checksums. [Ultima release / Latest release](https://github.com/gloutchov/ContaMi/releases/latest).
 
 ![Panoramica di ContaMì con dati dimostrativi](docs/assets/panoramica_whi.png)
 
@@ -26,7 +26,7 @@ The app grew from a practical need: avoid entering one transaction in several sh
 |---|---|
 | **Panoramica / Overview** | Patrimonio, liquidità, Casse e andamento storico. / Net worth, liquidity, cash registers, and history. |
 | **Transazioni / Transactions** | Conti e Casse distinti, trasferimenti interni, filtri e movimenti collegati. / Separate accounts and cash registers, internal transfers, filters, and linked records. |
-| **Immobili / Properties** | Abitazione e affitti, utenze, condominio, letture acqua, tasse, quote condivise e rendimenti locativi. / Homes and rentals, utilities, condominium costs, water readings, taxes, shared costs, and rental yields. |
+| **Immobili / Properties** | Abitazione e affitti, utenze, condominio, letture di acqua e riscaldamento, tasse, quote condivise e rendimenti locativi. / Homes and rentals, utilities, condominium costs, water and heating readings, taxes, shared costs, and rental yields. |
 | **Automobile / Vehicles** | Spese, rifornimenti, percorrenza, Km/l, costo d'uso e complessivo per km, confronto tra mezzi e rate. / Costs, fuel, distance, efficiency, operating and overall cost per km, vehicle comparison, and financing. |
 | **Investimenti / Investments** | Versamenti, liquidazioni, valutazioni, quote, risultato complessivo e rendimento periodico con copertura dichiarata. Puoi nascondere le posizioni chiuse, che hanno uno sfondo scuro. / Contributions, withdrawals, valuations, units, overall result, and period returns with stated coverage. You can hide closed positions, which have a dark background. |
 | **Pensione integrativa / Private pension** | Fondi raccoglitori e comparti, con capitale, controvalore e rendimenti aggregati senza doppio conteggio. Puoi nascondere i comparti chiusi, che hanno uno sfondo più scuro. / Pension collectors and compartments, with capital, value, and returns aggregated without double counting. You can hide closed compartments, which have a darker background. |

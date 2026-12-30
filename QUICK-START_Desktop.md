@@ -12,6 +12,8 @@
 6. Usa **Ricorrenze** per le scadenze e **Spese condivise** per gli importi ripartiti. In una ricorrenza di spesa puoi scegliere **Condividi ogni scadenza**; da una Transazione o Spesa condivisa puoi scegliere **Rendi ricorrente la spesa**, anche in modifica. Le scadenze condivise compaiono subito come **Previste**; usa **Conferma** al pagamento. **Azzera filtri** è disponibile anche in Ricorrenze. **Cambia tariffa** modifica solo le scadenze pianificate dalla data scelta; le operazioni confermate restano nello storico.
 7. Controlla valori e rendimenti nelle schede. Il risultato complessivo è distinto dal rendimento del periodo; una valutazione mancante resta una lacuna e le Correzioni non diventano rendimento.
 
+Nella candidata **1.30.0**, apri **Immobili**, seleziona la **Residenza** e scegli **Lettura Riscaldamento** per registrare il periodo, la rilevazione e il costo dal consuntivo del condominio, con riparto facoltativo.
+
 ### Stampare o salvare un report
 
 - Da **Immobili**, apri il dettaglio e scegli **Report immobile**.
@@ -20,7 +22,7 @@
 
 Scegli **Anno corrente** o **Intera storia**, poi **Stampa** o **Salva PDF**. La generazione è locale e non modifica il workbook. Nei report finanziari le valute restano separate; i PDF contengono dati personali e vanno custoditi come il foglio.
 
-Nella candidata **1.29.0**, usa **Chiudi anno** e scegli un nome libero per il nuovo file e per l’eventuale coppia Numbers/Excel. L’anno successivo si attiva dopo la verifica delle copie. Controlla prima i movimenti di gennaio successivo in Transazioni: vengono riportati nel nuovo workbook senza incidere sul saldo al 31 dicembre. I salvataggi mantengono fino a 10 nuovi backup per workbook in `.contami-backups` e bloccano modifiche esterne concorrenti. Per dettagli e recupero consulta [ISTRUZIONI.md](ISTRUZIONI.md).
+Usa **Chiudi anno** e scegli un nome libero per il nuovo file e per l’eventuale coppia Numbers/Excel. L’anno successivo si attiva dopo la verifica delle copie. Controlla prima i movimenti di gennaio successivo in Transazioni: vengono riportati nel nuovo workbook senza incidere sul saldo al 31 dicembre. I salvataggi mantengono fino a 10 nuovi backup per workbook in `.contami-backups` e bloccano modifiche esterne concorrenti. Per dettagli e recupero consulta [ISTRUZIONI.md](ISTRUZIONI.md).
 
 La versione **1.27.6** è [pubblicata](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) e raccoglie gli aggiornamenti delle dipendenze già integrati, senza nuove funzioni o migrazioni del workbook v16. I pacchetti macOS/Windows e [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt) sono disponibili nella release; verifica il checksum prima dell'installazione.
 
@@ -38,6 +40,8 @@ Dalla versione **1.28.0**, usa **Mostra investimenti chiusi** o **Mostra compart
 6. Use **Recurring items** for schedules and **Shared expenses** for split amounts. Choose **Share every occurrence** on an expense plan, or **Make this expense recurring** on a Transaction or Shared expense, including when editing. Shared occurrences appear immediately as **Planned**; use **Confirm** when paid. **Reset filters** is also available in Recurring. **Change rate** affects only planned occurrences from the selected date; confirmed records remain in history.
 7. Review values and returns on the cards. Overall result differs from period return; a missing valuation remains a gap, and Corrections do not become return.
 
+In candidate version **1.30.0**, open **Properties**, select the **Residence**, and choose **Heating reading** to record the period, meter reading details, and cost from the condominium statement, with an optional cost split.
+
 ### Print or save a report
 
 - Under **Properties**, open details and choose **Property report**.
@@ -46,7 +50,7 @@ Dalla versione **1.28.0**, usa **Mostra investimenti chiusi** o **Mostra compart
 
 Choose **Current year** or **Full history**, then **Print** or **Save PDF**. Generation is local and does not change the workbook. Financial reports keep currencies separate; PDFs contain personal data and deserve the same protection as the workbook.
 
-In candidate version **1.29.0**, use **Close year** and choose vacant names for the new file and any Numbers/Excel pair. The next year is activated after the copies are verified. Check next January in Transactions first: those postings are carried forward without affecting the December 31 balance. Saves retain up to 10 new backups per workbook in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
+Use **Close year** and choose vacant names for the new file and any Numbers/Excel pair. The next year is activated after the copies are verified. Check next January in Transactions first: those postings are carried forward without affecting the December 31 balance. Saves retain up to 10 new backups per workbook in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
 
 Version **1.27.6** is [published](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) and collects the dependency updates already integrated, without new features or workbook v16 migrations. The release provides macOS/Windows packages and [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt); verify the checksum before installation.
 
