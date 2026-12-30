@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { afterEach, describe, expect, it } from "vitest";
-import { applyFinanceCommand, createEmptyFinanceData } from "../../src/domain/finance";
+import { applyFinanceCommand, computeDashboard, createEmptyFinanceData } from "../../src/domain/finance";
+import { heatingCostsByYear, heatingReadingsForProperty } from "../../src/domain/propertyHeating";
+import { createRolloverFinanceData } from "../../src/domain/rollover";
 import { investmentUnitBalance, portfolioValues } from "../../src/domain/investments";
 import { workbookBackupDirectory } from "../../src/infrastructure/spreadsheet/WorkbookBackups";
 import { ExcelWorkbookRepository } from "../../src/infrastructure/spreadsheet/ExcelWorkbookRepository";
@@ -17,6 +19,36 @@ function withoutId(value: object): Record<string, unknown> {
 }
 
 describe("ExcelWorkbookRepository", () => {
+  it("loads historical annual heating totals without reading metadata and retains every year on rollover", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "contami-heating-history-")); directories.push(directory);
+    const file = path.join(directory, "synthetic.xlsx");
+    const nextFile = path.join(directory, "synthetic-next.xlsx");
+    const repository = new ExcelWorkbookRepository();
+    const data = createEmptyFinanceData(2026);
+    const propertyId = crypto.randomUUID();
+    data.properties.push({ id: propertyId, name: "Synthetic residence", kind: "apartment", usage: "residence", ownershipShare: 1, purchasePrice: 100_000, active: true, notes: "" });
+    const before = computeDashboard(data);
+    data.propertyHeatingReadings = Array.from({ length: 10 }, (_, index) => {
+      const year = 2017 + index;
+      const totalCost = 100 + 10 * index + 0.25;
+      return { id: crypto.randomUUID(), propertyId, periodStart: `${year}-01-01`, periodEnd: `${year}-12-31`, totalCost,
+        ...(index % 2 === 0 ? { involuntaryCost: 30, voluntaryCost: totalCost - 30 } : {}),
+        ...(year === 2026 ? { readingDate: "2026-12-20", measurementMode: "period_consumption" as const } : {}) };
+    });
+    await repository.save(file, data);
+    const original = await readFile(file);
+    const opened = await repository.loadWithUuidRepair(file, { persistRepairs: false });
+    expect(opened.data.propertyHeatingReadings).toEqual(data.propertyHeatingReadings);
+    expect(computeDashboard(opened.data)).toEqual(before);
+    expect(opened.data.transactions).toEqual(data.transactions);
+    const annual = heatingCostsByYear(heatingReadingsForProperty(opened.data, propertyId));
+    expect(annual).toEqual(data.propertyHeatingReadings.map((reading) => ({ year: Number(reading.periodEnd.slice(0, 4)), value: reading.totalCost })));
+    const next = createRolloverFinanceData(opened.data);
+    await repository.save(nextFile, next);
+    expect((await repository.load(nextFile)).propertyHeatingReadings).toEqual(data.propertyHeatingReadings);
+    expect(await readFile(file)).toEqual(original);
+  });
+
   it("migrates schema v16 to an empty heating table and round-trips the period readings", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "contami-workbook-heating-")); directories.push(directory);
     const filePath = path.join(directory, "synthetic.xlsx");

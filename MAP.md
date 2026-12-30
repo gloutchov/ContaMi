@@ -140,7 +140,7 @@ ContaMì/
 │   │   │   ├── PaymentAccountField.tsx # selezione coerente di conto o Cassa per metodo
 │   │   │   ├── PropertyReportDialog.tsx # periodo e nomi effimeri dei proprietari, stampa/salvataggio
 │   │   │   ├── RecurringRateChangesEditor.tsx # cronologia, anteprima e conferma tariffa
-│   │   │   └── TrendBars.tsx           # barre SVG proporzionali e variante rettangolare costo/km verde/arancione/rossa, compatibili con CSP rigorosa
+│   │   │   └── TrendBars.tsx           # barre SVG comparative rettangolari verde/arancione/rosse per costi e consumi, compatibili con CSP rigorosa
 │   │   ├── forms/                      # moduli di inserimento per ogni dominio
 │   │   │   ├── AccountForm.tsx     # conti ordinari e Casse con alimentazione predefinita
 │   │   │   ├── InvestmentForms.tsx  # investimenti non pensionistici e movimenti
@@ -165,6 +165,7 @@ ContaMì/
 │   │   │   ├── investmentHistory.ts    # tutte le osservazioni di investito/controvalore, inclusi i raccoglitori pensione
 │   │   │   ├── investmentReturnPresentation.ts # scelta mensile/annuale delle card per anno di apertura
 │   │   │   ├── overviewTransactions.ts # recenti confermati / confirmed recent records
+│   │   │   ├── comparisonCharts.ts     # colori relativi condivisi per grafici di costi/consumi
 │   │   │   ├── propertyHistory.ts      # serie, mesi e filtri delle registrazioni immobiliari
 │   │   │   ├── propertyIndicators.ts   # indicatori residenza / residence indicators
 │   │   │   └── vehicleHistory.ts       # serie annuali, vita intera, costi non dettagliati e confronto costo d’uso/km

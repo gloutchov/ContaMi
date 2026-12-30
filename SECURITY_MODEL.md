@@ -1,6 +1,6 @@
 # ContaMì — Modello di sicurezza / Security model
 
-Versione del documento / Document version: 2026-12-30 · Applicazione / Application: 1.30.0
+Versione del documento / Document version: 2026-12-30 · Applicazione / Application: 1.30.1
 
 **Policy audit corrente — 22/11/2026:** l’eccezione temporanea per `GHSA-fc5q-39xc-vjpf` è rimossa. GitHub ha ritirato l’advisory il 18/11/2026 alle 15:38 UTC come «not a security issue». `npm run audit:ci` esegue e mostra l’audit completo, con soglia info; termina con successo solo se il report non contiene finding. `scripts/dependency-audit-policy.json` conserva soltanto `schemaVersion` 1. Qualsiasi advisory, una chiave `temporaryException` residua, un report incoerente o un errore del registry bloccano il gate. Le dichiarazioni di audit zero e di eccezioni nelle sezioni storiche descrivono le verifiche di quelle date. [Policy corrente e resoconto della rimozione](documents/dependency-maintenance.md).
 
@@ -68,7 +68,7 @@ Non sono risolvibili dall’app, da soli, un sistema operativo compromesso, malw
 - Tutte le richieste e le verifiche di permesso Electron sono negate.
 - Non vengono caricati font, immagini, script o analytics remoti.
 
-Tema, barre e grafici dinamici non richiedono stili inline: il tema usa un attributo `data-theme` con classi locali e i grafici SVG usano attributi geometrici/presentazionali validati, curve monotone, sfumature locali, dimensioni responsive e animazioni definite nei fogli locali con rispetto di `prefers-reduced-motion`. La dipendenza Recharts, che generava stili runtime, è stata rimossa. Un controllo sorgenti, la verifica dell’HTML di produzione e l’ispezione di `app.asar` impediscono la reintroduzione di attributi `style` o l’allargamento della policy.
+Tema, barre e grafici dinamici non richiedono stili inline: il tema usa un attributo `data-theme` con classi locali e i grafici SVG usano attributi geometrici/presentazionali validati, curve monotone, sfumature e colori comparativi locali, dimensioni responsive e animazioni definite nei fogli locali con rispetto di `prefers-reduced-motion`. La dipendenza Recharts, che generava stili runtime, è stata rimossa. Un controllo sorgenti, la verifica dell’HTML di produzione e l’ispezione di `app.asar` impediscono la reintroduzione di attributi `style` o l’allargamento della policy.
 
 I report immobili M25, investimenti M40 e pensione M41 sono renderizzati in una finestra Electron separata, nascosta, sandboxata, priva di preload, Node.js, JavaScript, DevTools, popup, webview e navigazione esterna. Il documento usa una `data:` URL locale con CSP dedicata che nega rete, oggetti, frame, form e font remoti; l’unica eccezione è il foglio CSS incorporato e generato dall’app. Tutte le stringhe provenienti dal workbook o dal modulo sono sottoposte a escaping prima dell’HTML. Stampa e PDF condividono la stessa finestra e il salvataggio verificato; il report non modifica il workbook.
 
@@ -270,7 +270,7 @@ Production Electron sessions cancel HTTP/HTTPS and WS/WSS requests. The producti
 
 Patch 1.22.1 makes the TypeScript extension explicit for the CSP import used only by the Vite configuration and enables the matching `noEmit` type check. The standard and native loaders load the same function; the policy, production renderer, privileges, and network capabilities do not change.
 
-Themes, bars, and dynamic charts need no inline styles: the theme uses a `data-theme` attribute with local classes, while local SVG charts use validated geometry and presentation attributes, monotone curves, local gradients, responsive dimensions, and local-stylesheet animations that honor `prefers-reduced-motion`. Recharts, which generated runtime styles, has been removed. Source scanning, production-HTML validation, and `app.asar` inspection prevent style attributes or a broader policy from being reintroduced.
+Themes, bars, and dynamic charts need no inline styles: the theme uses a `data-theme` attribute with local classes, while local SVG charts use validated geometry and presentation attributes, monotone curves, local gradients and comparison colours, responsive dimensions, and local-stylesheet animations that honor `prefers-reduced-motion`. Recharts, which generated runtime styles, has been removed. Source scanning, production-HTML validation, and `app.asar` inspection prevent style attributes or a broader policy from being reintroduced.
 
 Property, investment, and pension reports are rendered in a short-lived hidden sandboxed window with Node integration and JavaScript disabled, no preload, denied popups/navigation/permissions, and a report-specific CSP that permits only the generated document, inline print CSS, data images, and local system fonts. Every user-supplied value is HTML-escaped before insertion. The window is destroyed after printing, PDF generation, cancellation, or failure.
 
