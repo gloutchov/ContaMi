@@ -1,5 +1,5 @@
 import { DEFAULT_INVESTMENT_TYPES, DEFAULT_TAX_TYPES, investmentTypeIdForKind, taxTypeIdForLegacyDetailKind } from "./catalogDefaults";
-import { financeDataSchema, type FinanceData } from "./models";
+import { FINANCE_SCHEMA_VERSION, financeDataSchema, type FinanceData } from "./models";
 
 type RawRecord = Record<string, unknown>;
 
@@ -168,18 +168,16 @@ export function migrateFinanceData(rawValue: unknown): FinanceData {
   const raw = structuredClone(rawValue) as RawRecord;
   const meta = raw.meta as RawRecord | undefined;
   const version = Number(meta?.schemaVersion);
-  if (version === 16) return financeDataSchema.parse(raw);
-  if (version === 15 && meta) {
-    // Existing schedules remain unshared; no past expense is reinterpreted.
-    meta.schemaVersion = 16;
+  if (!meta || !Number.isInteger(version) || version < 1 || version > FINANCE_SCHEMA_VERSION) {
+    throw new Error("INVALID_WORKBOOK_SCHEMA");
+  }
+  if (version === FINANCE_SCHEMA_VERSION) return financeDataSchema.parse(raw);
+  // Condominium expenses from older workbooks contain no explicit heating breakdown.
+  raw.propertyHeatingReadings = [];
+  if (version >= 14) {
+    meta.schemaVersion = FINANCE_SCHEMA_VERSION;
     return financeDataSchema.parse(raw);
   }
-  if (version === 14 && meta) {
-    // No acquisition amounts or payment method are invented for legacy vehicles.
-    meta.schemaVersion = 16;
-    return financeDataSchema.parse(raw);
-  }
-  if ((version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== 9 && version !== 10 && version !== 11 && version !== 12 && version !== 13) || !meta) throw new Error("INVALID_WORKBOOK_SCHEMA");
 
   if (version === 1) {
     const categories = list(raw.categories);
@@ -262,6 +260,6 @@ export function migrateFinanceData(rawValue: unknown): FinanceData {
   if (version <= 11) {
     raw.investments = list(raw.investments).map((item) => ({ ...item, isin: undefined }));
   }
-  meta.schemaVersion = 16;
+  meta.schemaVersion = FINANCE_SCHEMA_VERSION;
   return financeDataSchema.parse(raw);
 }

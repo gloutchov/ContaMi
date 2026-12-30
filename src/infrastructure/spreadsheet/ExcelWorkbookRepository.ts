@@ -15,7 +15,7 @@ import {
   type WorkbookRevision,
 } from "./WorkbookRevisionGuard";
 import { preflightXlsxWorkbook } from "./XlsxWorkbookPreflight";
-import { WORKBOOK_SCHEMA_VERSION, WORKBOOK_TABLES, WORKBOOK_TABLES_V1, WORKBOOK_TABLES_V10, WORKBOOK_TABLES_V11, WORKBOOK_TABLES_V12, WORKBOOK_TABLES_V13, WORKBOOK_TABLES_V14, WORKBOOK_TABLES_V15, WORKBOOK_TABLES_V2, WORKBOOK_TABLES_V3, WORKBOOK_TABLES_V4, WORKBOOK_TABLES_V5, WORKBOOK_TABLES_V6, WORKBOOK_TABLES_V7, WORKBOOK_TABLES_V8, WORKBOOK_TABLES_V9, type WorkbookTableDefinition } from "./workbookSchema";
+import { WORKBOOK_SCHEMA_VERSION, WORKBOOK_TABLES, workbookTablesForVersion, type WorkbookTableDefinition } from "./workbookSchema";
 
 const HEADER_FILL = "FF073B4C";
 const ACCENT_FILL = "FF74D6B1";
@@ -89,7 +89,7 @@ function configureDataSheet(sheet: ExcelJS.Worksheet, definition: WorkbookTableD
     }
   });
   for (const column of definition.dateColumns ?? []) sheet.getColumn(column).numFmt = "yyyy-mm-dd";
-  for (const column of ["amount", "openingBalance", "purchasePrice", "salePrice", "purchaseDownPayment", "purchaseCostRecorded", "fuelUnitPrice", "cadastralValue", "expectedMonthlyRent", "periodicAmount", "ownerShare", "partnerShare", "income", "expenses", "netCashFlow", "closingNetWorth", "liquidBalance", "propertyValue", "investmentValue", "pensionValue", "monthlyRecurring", "vehicleCosts", "closingValue", "contributions", "withdrawals", "totalCosts", "fuelCosts", "installments", "taxes", "insurance", "tires", "maintenance", "repairs", "electricityCost", "gasCost", "waterCost", "phoneInternetCost", "condominiumCost", "valuePerSqm", "totalCost", "coldCost", "hotCost", "condominiumWaterCost", "condominiumColdWaterCost", "condominiumHotWaterCost"]) {
+  for (const column of ["amount", "openingBalance", "purchasePrice", "salePrice", "purchaseDownPayment", "purchaseCostRecorded", "fuelUnitPrice", "cadastralValue", "expectedMonthlyRent", "periodicAmount", "ownerShare", "partnerShare", "income", "expenses", "netCashFlow", "closingNetWorth", "liquidBalance", "propertyValue", "investmentValue", "pensionValue", "monthlyRecurring", "vehicleCosts", "closingValue", "contributions", "withdrawals", "totalCosts", "fuelCosts", "installments", "taxes", "insurance", "tires", "maintenance", "repairs", "electricityCost", "gasCost", "waterCost", "phoneInternetCost", "condominiumCost", "valuePerSqm", "totalCost", "coldCost", "hotCost", "voluntaryCost", "involuntaryCost", "condominiumWaterCost", "condominiumColdWaterCost", "condominiumHotWaterCost"]) {
     if (definition.columns.includes(column)) sheet.getColumn(column).numFmt = '#,##0.00 [$€-it-IT]';
   }
   if (definition.columns.includes("sharedOwnerRatio")) sheet.getColumn("sharedOwnerRatio").numFmt = "0.00%";
@@ -149,6 +149,7 @@ function addSchemaSheet(workbook: ExcelJS.Workbook): void {
     Transactions: ["Entrate, uscite e trasferimenti, inclusi quelli interni tra conto e Cassa.", "Income, expenses, and transfers, including internal account-to-cash-register transfers."],
     Properties: ["Anagrafica degli immobili.", "Property registry."],
     "Property Entries": ["Entrate, spese, valutazioni e consumi degli immobili.", "Property income, expenses, valuations and consumption."],
+    "Property Heating Readings": ["Costi annuali informativi del riscaldamento condominiale, con quote volontaria e involontaria facoltative.", "Informational annual condominium heating costs, with an optional voluntary and involuntary split."],
     "Property Water Readings": ["Letture statistiche di acqua fredda e calda già incluse nelle spese condominiali.", "Statistical cold and hot water readings already included in condominium charges."],
     Investments: ["Anagrafica di investimenti e pensioni integrative, con pensioni raccoglitore e comparti collegati.", "Investment and private-pension registry, including pension collectors and linked compartments."],
     "Investment Entries": ["Versamenti, liquidazioni, valutazioni e rilevazioni delle quote di investimenti e comparti pensione.", "Contributions, liquidations, valuations, and unit snapshots for investments and pension compartments."],
@@ -220,39 +221,7 @@ export class ExcelWorkbookRepository {
       },
     };
     const schemaVersion = Number(metaValues.schemaVersion);
-    const definitions = schemaVersion === 1
-      ? WORKBOOK_TABLES_V1
-      : schemaVersion === 2
-        ? WORKBOOK_TABLES_V2
-        : schemaVersion === 3
-          ? WORKBOOK_TABLES_V3
-          : schemaVersion === 4
-            ? WORKBOOK_TABLES_V4
-            : schemaVersion === 5
-              ? WORKBOOK_TABLES_V5
-              : schemaVersion === 6
-                ? WORKBOOK_TABLES_V6
-                : schemaVersion === 7
-                  ? WORKBOOK_TABLES_V7
-                  : schemaVersion === 8
-                    ? WORKBOOK_TABLES_V8
-                    : schemaVersion === 9
-                      ? WORKBOOK_TABLES_V9
-                      : schemaVersion === 10
-                        ? WORKBOOK_TABLES_V10
-                        : schemaVersion === 11
-                          ? WORKBOOK_TABLES_V11
-                          : schemaVersion === 12
-                            ? WORKBOOK_TABLES_V12
-                          : schemaVersion === 13
-                            ? WORKBOOK_TABLES_V13
-                            : schemaVersion === 14
-                              ? WORKBOOK_TABLES_V14
-                            : schemaVersion === 15
-                              ? WORKBOOK_TABLES_V15
-                            : schemaVersion === WORKBOOK_SCHEMA_VERSION
-                              ? WORKBOOK_TABLES
-                              : undefined;
+    const definitions = workbookTablesForVersion(schemaVersion);
     if (!definitions) throw new Error("INVALID_WORKBOOK_SCHEMA");
     const physicalRows = new Map<WorkbookTableDefinition["key"], number[]>();
     for (const definition of definitions) {

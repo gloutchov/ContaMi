@@ -1,5 +1,6 @@
 import { isCondominiumCost, propertyConsumptionQuantity, propertyUtilityKind } from "./propertyMetrics";
-import type { FinanceData, Property, PropertyAnnualSummary, PropertyEntry, PropertyWaterReading, Transaction } from "./models";
+import type { FinanceData, Property, PropertyAnnualSummary, PropertyEntry, PropertyHeatingReading, PropertyWaterReading, Transaction } from "./models";
+import { heatingReadingsForProperty } from "./propertyHeating";
 import { propertyWaterConsumption } from "./propertyWater";
 
 export type PropertyReportScope = "current-year" | "lifetime";
@@ -63,6 +64,7 @@ export interface PropertyReport {
   condominiumMovements: PropertyReportMovement[];
   totalCondominiumMovementCount: number;
   condominiumMovementsTruncated: boolean;
+  heatingReadings: PropertyHeatingReading[];
   movements: PropertyReportMovement[];
   totalMovementCount: number;
   movementsTruncated: boolean;
@@ -352,6 +354,8 @@ export function createPropertyReport(
       .map(movementFromEntry),
     totalCondominiumMovementCount: allCondominiumMovements.length,
     condominiumMovementsTruncated: allCondominiumMovements.length > PROPERTY_REPORT_DETAIL_LIMIT,
+    heatingReadings: heatingReadingsForProperty(data, property.id).filter((reading) => scope === "current-year"
+      ? reading.year === data.meta.activeYear : reading.year <= data.meta.activeYear),
     movements,
     totalMovementCount: economicEntries.length,
     movementsTruncated: economicEntries.length > PROPERTY_REPORT_DETAIL_LIMIT,

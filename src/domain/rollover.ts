@@ -85,6 +85,9 @@ export function createRolloverFinanceData(current: FinanceData, nextYear = curre
     .filter((item) => nextRecurringIds.has(item.recurringId)));
   const regeneratingRecurringIds = new Set(next.recurringItems.filter(shouldRegenerate).map((item) => item.id));
   const nextPropertyIds = new Set(next.properties.filter((item) => item.active).map((item) => item.id));
+  const carriedPropertyIds = new Set(next.properties.map((item) => item.id));
+  next.propertyHeatingReadings = structuredClone(current.propertyHeatingReadings
+    .filter((reading) => carriedPropertyIds.has(reading.propertyId)));
   const yearStart = `${nextYear}-01-01`;
   closing.transactions
     .filter((transaction) => transaction.planned

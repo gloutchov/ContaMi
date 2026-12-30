@@ -10,6 +10,7 @@ export const UUID_COLLECTION_KEYS = [
   "properties",
   "propertyEntries",
   "propertyWaterReadings",
+  "propertyHeatingReadings",
   "investments",
   "investmentEntries",
   "recurringItems",

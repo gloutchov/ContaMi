@@ -1,7 +1,8 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { rentalPropertyReturnSeries } from "../../domain/assetReturns";
-import type { FinanceData, Property, PropertyEntry, PropertyWaterReading } from "../../domain/models";
+import type { FinanceData, Property, PropertyEntry, PropertyHeatingReading, PropertyWaterReading } from "../../domain/models";
+import { heatingReadingsForProperty } from "../../domain/propertyHeating";
 import { propertyWaterConsumption } from "../../domain/propertyWater";
 import { rentInstallmentsForProperty, type RentInstallmentStatus } from "../../domain/rent";
 import { formatCurrency, formatDate, todayIso } from "../utils/format";
@@ -10,6 +11,7 @@ import { summarizeResidenceEntries } from "../utils/propertyIndicators";
 import { useI18n } from "../i18n/I18nContext";
 import { EntryFilters } from "./EntryFilters";
 import { HistoryChart } from "./HistoryChart";
+import { PropertyHeatingHistory } from "./PropertyHeatingHistory";
 import { ReturnChart } from "./ReturnChart";
 import { TrendBars } from "./TrendBars";
 
@@ -20,6 +22,8 @@ export function PropertyDetail({
   onDeleteEntry,
   onEditWaterReading,
   onDeleteWaterReading,
+  onEditHeatingReading,
+  onDeleteHeatingReading,
 }: {
   data: FinanceData;
   property: Property;
@@ -27,6 +31,8 @@ export function PropertyDetail({
   onDeleteEntry: (id: string) => void;
   onEditWaterReading: (reading: PropertyWaterReading) => void;
   onDeleteWaterReading: (id: string) => void;
+  onEditHeatingReading: (reading: PropertyHeatingReading) => void;
+  onDeleteHeatingReading: (id: string) => void;
 }) {
   const { t, language } = useI18n();
   const [month, setMonth] = useState("");
@@ -41,6 +47,8 @@ export function PropertyDetail({
   const waterReadings = useMemo(() => data.propertyWaterReadings
     .filter((item) => item.propertyId === property.id)
     .sort((left, right) => right.periodEnd.localeCompare(left.periodEnd) || right.readingDate.localeCompare(left.readingDate)), [data.propertyWaterReadings, property.id]);
+  const heatingReadings = useMemo(() => heatingReadingsForProperty(data, property.id), [data, property.id]);
+  const heatingCostForActiveYear = heatingReadings.find((reading) => reading.year === data.meta.activeYear)?.totalCost;
   const valueTimeline = useMemo(() => propertyValueTimeline(data, property.id), [data, property.id]);
   const cashFlowTimeline = useMemo(() => propertyCashFlowTimeline(data, property.id), [data, property.id]);
   const returns = useMemo(() => rentalPropertyReturnSeries(data, property.id, todayIso()), [data, property.id]);
@@ -74,7 +82,7 @@ export function PropertyDetail({
   const charts = <>
     {property.usage === "residence" && <>
       <section className="utility-history"><h3>{t("utilityHistory")}</h3>{history.some((item) => item.electricityKwh || item.gasCubicMeters || item.waterCubicMeters || item.condominiumColdWaterCoverage !== "none" || item.condominiumHotWaterCoverage !== "none") ? <div className="utility-charts"><article><strong>{t("electricityKwh")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.electricityKwh }))} format={(value) => `${Math.round(value)} kWh`} /></article><article><strong>{t("gasCubicMeters")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.gasCubicMeters }))} format={(value) => `${Math.round(value)} m³`} /></article><article><strong>{t("autonomousColdWater")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.waterCubicMeters }))} format={formatCubicMeters} /></article><article><strong>{t("condominiumColdWater")}</strong>{condominiumWaterTrend(condominiumColdHistory.map((item) => ({ year: item.year, value: item.condominiumColdWaterCubicMeters })))}</article><article><strong>{t("condominiumHotWater")}</strong>{condominiumWaterTrend(condominiumHotHistory.map((item) => ({ year: item.year, value: item.condominiumHotWaterCubicMeters })))}</article></div> : <p className="empty-inline">{t("noConsumptionHistory")}</p>}</section>
-      <section className="detail-history-section"><h3>{t("utilityCostHistory")}</h3><div className="utility-charts utility-cost-charts"><article><strong>{t("electricityCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.electricityCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("gasCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.gasCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("autonomousColdWaterCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.waterCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("condominiumWaterCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.condominiumWaterCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("phoneInternet")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.phoneInternetCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("condominium")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.condominiumCost }))} format={(value) => formatCurrency(value, language)} /></article></div></section>
+      <section className="detail-history-section"><h3>{t("utilityCostHistory")}</h3><div className="utility-charts utility-cost-charts"><article><strong>{t("electricityCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.electricityCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("gasCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.gasCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("autonomousColdWaterCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.waterCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("condominiumWaterCost")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.condominiumWaterCost }))} format={(value) => formatCurrency(value, language)} /></article>{heatingReadings.length > 0 && <article><strong>{t("condominiumHeating")}</strong><TrendBars points={heatingReadings.slice().reverse().map(({ year, totalCost }) => ({ year, value: totalCost }))} format={(value) => formatCurrency(value, language)} variant="costComparison" /></article>}<article><strong>{t("phoneInternet")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.phoneInternetCost }))} format={(value) => formatCurrency(value, language)} /></article><article><strong>{t("condominium")}</strong><TrendBars points={history.map((item) => ({ year: item.year, value: item.condominiumCost }))} format={(value) => formatCurrency(value, language)} /></article></div></section>
     </>}
 
     {property.usage === "rental" && <>
@@ -101,6 +109,7 @@ export function PropertyDetail({
         <span>{t("condominiumColdWater")}<strong>{current?.condominiumColdWaterCoverage === "none" || !current ? "—" : `${current.condominiumColdWaterCubicMeters.toLocaleString(language, { maximumFractionDigits: 3 })} m³${current.condominiumColdWaterCoverage === "partial" ? ` · ${t("waterCoveragePartial")}` : ""}`}</strong></span>
         <span>{t("condominiumHotWater")}<strong>{current?.condominiumHotWaterCoverage === "none" || !current ? "—" : `${current.condominiumHotWaterCubicMeters.toLocaleString(language, { maximumFractionDigits: 3 })} m³${current.condominiumHotWaterCoverage === "partial" ? ` · ${t("waterCoveragePartial")}` : ""}`}</strong></span>
         <span>{t("condominiumWaterCost")}<strong>{formatCurrency(current?.condominiumWaterCost ?? 0, language)}</strong></span>
+        <span>{t("condominiumHeating")}<strong>{heatingCostForActiveYear === undefined ? "—" : formatCurrency(heatingCostForActiveYear, language)}</strong></span>
         <span>{t("condominium")}<strong>{formatCurrency(currentIndicators.condominium, language)}</strong></span>
         <span>{t("phoneInternet")}<strong>{formatCurrency(currentIndicators.phoneInternet, language)}</strong></span>
         <span>{t("tvLicence")}<strong>{formatCurrency(currentIndicators.tvLicence, language)}</strong></span>
@@ -117,6 +126,9 @@ export function PropertyDetail({
       const quantity = (value: number | null) => value === null ? "—" : `${value.toLocaleString(language, { maximumFractionDigits: 3 })} m³`;
       return <tr key={reading.id}><td>{formatDate(reading.periodStart, language)}</td><td>{formatDate(reading.periodEnd, language)}</td><td><span className="pill">{t(reading.measurementMode === "period_consumption" ? "waterPeriodConsumption" : "waterMeterReading")}</span></td><td title={consumption.coldCubicMeters === null ? t("waterConsumptionUnavailable") : undefined}>{quantity(consumption.coldCubicMeters)}</td><td title={consumption.hotCubicMeters === null ? t("waterConsumptionUnavailable") : undefined}>{quantity(consumption.hotCubicMeters)}</td><td>{formatCurrency(reading.totalCost, language)}</td><td><div className="row-actions"><button className="icon-button" aria-label={t("edit")} onClick={() => onEditWaterReading(reading)}><Pencil size={14}/></button><button className="icon-button danger" aria-label={t("delete")} onClick={() => onDeleteWaterReading(reading.id)}><Trash2 size={14}/></button></div></td></tr>;
     })}</tbody></table>{waterReadings.some((reading) => { const value = propertyWaterConsumption(data, reading); return value.coldCubicMeters === null || value.hotCubicMeters === null; }) && <p className="empty-inline">{t("waterConsumptionUnavailable")}</p>}</div> : <p className="empty-inline">{t("noWaterReadings")}</p>}</section>}
+
+    {property.usage === "residence" && <PropertyHeatingHistory readings={heatingReadings}
+      onEdit={onEditHeatingReading} onDelete={onDeleteHeatingReading} />}
 
     {filterControls}
     {entriesTable}

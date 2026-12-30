@@ -1,4 +1,4 @@
-import type { FinanceData } from "../../domain/models";
+import { FINANCE_SCHEMA_VERSION, type FinanceData } from "../../domain/models";
 
 export interface WorkbookTableDefinition {
   key: Exclude<keyof FinanceData, "meta">;
@@ -199,8 +199,28 @@ export const WORKBOOK_TABLES_V15: WorkbookTableDefinition[] = WORKBOOK_TABLES_V1
   ? { ...definition, columns: [...definition.columns, "purchasePaymentMode", "purchaseDownPayment", "purchaseCostRecorded"] }
   : definition);
 
-export const WORKBOOK_TABLES: WorkbookTableDefinition[] = WORKBOOK_TABLES_V15.map((definition) => definition.key === "recurringItems"
+export const WORKBOOK_TABLES_V16: WorkbookTableDefinition[] = WORKBOOK_TABLES_V15.map((definition) => definition.key === "recurringItems"
   ? { ...definition, columns: [...definition.columns, "shared", "sharedPaidBy", "sharedOwnerRatio"] }
   : definition);
 
-export const WORKBOOK_SCHEMA_VERSION = 16;
+export const WORKBOOK_TABLES: WorkbookTableDefinition[] = WORKBOOK_TABLES_V16.flatMap((definition) => definition.key === "propertyWaterReadings"
+  ? [definition, {
+      key: "propertyHeatingReadings",
+      sheet: "Property Heating Readings",
+      columns: ["id", "propertyId", "year", "totalCost", "voluntaryCost", "involuntaryCost"],
+    }]
+  : [definition]);
+
+export const WORKBOOK_SCHEMA_VERSION = FINANCE_SCHEMA_VERSION;
+
+const LEGACY_WORKBOOK_TABLES: Array<WorkbookTableDefinition[] | undefined> = [
+  undefined,
+  WORKBOOK_TABLES_V1, WORKBOOK_TABLES_V2, WORKBOOK_TABLES_V3, WORKBOOK_TABLES_V4,
+  WORKBOOK_TABLES_V5, WORKBOOK_TABLES_V6, WORKBOOK_TABLES_V7, WORKBOOK_TABLES_V8,
+  WORKBOOK_TABLES_V9, WORKBOOK_TABLES_V10, WORKBOOK_TABLES_V11, WORKBOOK_TABLES_V12,
+  WORKBOOK_TABLES_V13, WORKBOOK_TABLES_V14, WORKBOOK_TABLES_V15, WORKBOOK_TABLES_V16,
+];
+
+export function workbookTablesForVersion(version: number): WorkbookTableDefinition[] | undefined {
+  return version === WORKBOOK_SCHEMA_VERSION ? WORKBOOK_TABLES : LEGACY_WORKBOOK_TABLES[version];
+}

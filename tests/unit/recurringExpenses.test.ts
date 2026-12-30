@@ -174,7 +174,7 @@ describe("recurring shared expenses", () => {
     data.recurringItems.push(plan(data));
     const legacy = { ...data, meta: { ...data.meta, schemaVersion: 15 } };
     const migrated = migrateFinanceData(legacy);
-    expect(migrated.meta.schemaVersion).toBe(16);
+    expect(migrated.meta.schemaVersion).toBe(17);
     expect(migrated.recurringItems).toEqual(data.recurringItems);
     expect(migrateFinanceData(migrated)).toEqual(migrated);
     expect(legacy.meta.schemaVersion).toBe(15);

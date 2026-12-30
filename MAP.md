@@ -72,6 +72,7 @@ ContaMì/
 │   │   ├── propertyMetrics.ts          # classificazione utenze/condominio per immobili
 │   │   ├── propertyReport.ts           # aggregazioni mensili/annuali, previsioni e quote dei report immobili
 │   │   ├── propertyWater.ts            # consumi progressivi, copertura e statistiche acqua condominiale
+│   │   ├── propertyHeating.ts          # letture per residenza e anno / annual heating lookups
 │   │   ├── rent.ts                     # stato rate affitto da competenza e incasso effettivo
 │   │   ├── recurringExpenses.ts        # creazione atomica dei piani da spese e collegamenti espliciti
 │   │   ├── sharedExpenses.ts           # classificazione previsto/confermato e riepiloghi condivisi al centesimo
@@ -80,7 +81,7 @@ ContaMì/
 │   │   ├── vehicleCosts.ts             # costo d’uso/complessivo puro, acquisto pagato e copertura
 │   │   ├── vehicleEntries.ts           # conferma delle registrazioni, lettura precedente, percorrenza e litri suggeriti
 │   │   ├── vehicleInstallments.ts      # unicità, ciclo di vita e protezione dello storico dei finanziamenti auto
-│   │   ├── migrations.ts               # migrazione workbook v1–v15 → v16, inclusi valori acqua conservativi
+│   │   ├── migrations.ts               # migrazione workbook v1–v16 → v17, incluse tabelle condominiali
 │   │   ├── models.ts                   # schema Zod v16 e modello finanziario
 │   │   ├── uuidRepair.ts               # unicità UUID e riallineamento conservativo dei collegamenti
 │   │   ├── yearBoundary.ts             # perimetro data di addebito e mesi visibili
@@ -122,6 +123,7 @@ ContaMì/
 │   │   └── index.ts                    # bridge minimo e congelato verso la UI
 │   ├── renderer/
 │   │   ├── components/                 # shell, KPI, modali, dettagli, grafici storici e stati vuoti
+│   │   │   ├── PropertyHeatingHistory.tsx # costi e quote annuali / annual heating history
 │   │   │   ├── OperationFeedbackContext.ts # stato operazioni ed errori sanitizzati nelle modali
 │   │   │   ├── EntryFilters.tsx        # filtri condivisi descrizione/mese con reset accessibile
 │   │   │   ├── HistoryChart.tsx        # grafici SVG responsive, gap configurabili, media e tooltip sopra/overlay, senza style
@@ -146,6 +148,7 @@ ContaMì/
 │   │   │   ├── PropertyForms.tsx   # immobili e registrazioni generiche, incluse spese condivise automatiche
 │   │   │   ├── PropertyExpenseForms.tsx # utenze/tasse, consumi e quote condivise
 │   │   │   ├── PropertyWaterReadingForm.tsx # letture acqua statistiche senza movimenti finanziari
+│   │   │   ├── PropertyHeatingReadingForm.tsx # consuntivo e riparto / annual heating form
 │   │   │   ├── RecurringForm.tsx        # ricorrenze, condivisione e proporzione delle quote
 │   │   │   ├── TransactionForm.tsx      # transazione, condivisione e creazione/collegamento ricorrenza
 │   │   │   ├── SharedExpenseForm.tsx    # quote personalizzate e creazione/collegamento ricorrenza
@@ -232,6 +235,7 @@ ContaMì/
 │       ├── ipcValidation.test.ts         # payload e arità dei canali privilegiati
 │       ├── performance.test.ts           # budget dashboard su dataset sintetico ampio
 │       ├── propertyReport.test.ts         # periodi, quote, previsioni, limiti, HTML ed escaping
+│       ├── propertyHeating.test.ts        # validazione, contabilità, rollover e PDF del riscaldamento
 │       ├── investmentReport.test.ts       # capitale, valute, storico, HTML ed escaping
 │       ├── investmentReportDialog.test.tsx # dialogo e azioni IT/EN
 │       ├── pensionReport.test.ts          # comparti, aggregati, rollover, valute e HTML
