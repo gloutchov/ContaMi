@@ -21,6 +21,7 @@ import { financeDataSchema } from "./models";
 import { repairOperationalData } from "./operationalDataRepair";
 import { waterReadingOverlaps } from "./propertyWater";
 import { confirmedVehicleEntries } from "./vehicleEntries";
+import { financeDataThroughYearEnd, throughActiveYear } from "./yearBoundary";
 import { createExpenseSchedule, prepareExpenseOccurrence, syncExplicitExpenseLink } from "./recurringExpenses";
 import { confirmedSharedExpenses, summarizeSharedExpenses } from "./sharedExpenses";
 import {
@@ -855,8 +856,9 @@ export function transactionCashTotals(items: readonly FinanceData["transactions"
 }
 
 export function accountOpeningBalance(data: FinanceData, throughDate?: string): number {
+  const end = throughActiveYear(data, throughDate);
   return data.accounts
-    .filter((account) => !throughDate || account.openedAt <= throughDate)
+    .filter((account) => account.openedAt <= end)
     .reduce((sum, account) => sum + account.openingBalance, 0);
 }
 
@@ -881,9 +883,10 @@ export function transactionAccountTotals(
   options: { includePlanned?: boolean; includeOpeningBalance?: boolean; openingThroughDate?: string } = {},
 ): TransactionAccountTotals {
   const accounts = new Map(data.accounts.map((account) => [account.id, account]));
+  const openingEnd = throughActiveYear(data, options.openingThroughDate);
   const openingBalance = data.accounts
     .filter((account) => accountBelongsToGroup(account, group))
-    .filter((account) => !options.openingThroughDate || account.openedAt <= options.openingThroughDate)
+    .filter((account) => account.openedAt <= openingEnd)
     .reduce((sum, account) => sum + account.openingBalance, 0);
   let inflows = 0;
   let outflows = 0;
@@ -900,7 +903,8 @@ export function transactionAccountTotals(
   return { inflows, outflows, net, openingBalance, balance };
 }
 
-export function computeDashboard(data: FinanceData): DashboardMetrics {
+export function computeDashboard(source: FinanceData): DashboardMetrics {
+  const data = financeDataThroughYearEnd(source);
   const year = String(data.meta.activeYear);
   let yearIncome = 0;
   let yearExpenses = 0;
@@ -932,7 +936,7 @@ export function computeDashboard(data: FinanceData): DashboardMetrics {
   }
   const liquidBalance = accountOpeningBalance(data) + data.accounts.reduce((sum, account) => sum + (accountMovements.get(account.id) ?? 0), 0);
   const cashRegisterBalance = data.accounts
-    .filter((account) => account.kind === "cash")
+    .filter((account) => account.kind === "cash" && account.openedAt <= throughActiveYear(data))
     .reduce((sum, account) => sum + account.openingBalance + (accountMovements.get(account.id) ?? 0), 0);
   const latestPropertyValues = new Map<string, { date: string; amount: number }>();
   let propertyIncome = 0;
@@ -951,7 +955,7 @@ export function computeDashboard(data: FinanceData): DashboardMetrics {
     .reduce((sum, item) => sum + ((latestPropertyValues.get(item.id)?.amount ?? 0) || item.purchasePrice) * item.ownershipShare, 0);
   const { investments: investmentValue, pensions: pensionValue, combined: combinedInvestmentValue } = portfolioValues(data);
   const monthlyRecurring = data.recurringItems.filter((item) => item.active && item.direction !== "income").reduce((sum, item) => sum + monthlyAmount(item.amount, item.frequency), 0);
-  const sharedBalance = summarizeSharedExpenses(data).balance;
+  const sharedBalance = summarizeSharedExpenses(source).balance; // Shared reimbursement debts are independent of cash posting year.
   const categories = data.categories.map((category) => ({
     id: category.id, nameIt: category.nameIt, nameEn: category.nameEn,
     amount: categoryExpenses.get(category.id) ?? 0,

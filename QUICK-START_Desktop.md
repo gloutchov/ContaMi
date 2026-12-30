@@ -20,7 +20,7 @@
 
 Scegli **Anno corrente** o **Intera storia**, poi **Stampa** o **Salva PDF**. La generazione è locale e non modifica il workbook. Nei report finanziari le valute restano separate; i PDF contengono dati personali e vanno custoditi come il foglio.
 
-Nella versione sorgente **1.28.1**, usa **Chiudi anno** e scegli un nome libero per il nuovo file e per l’eventuale coppia Numbers/Excel. L’anno successivo si attiva dopo la verifica delle copie. I salvataggi mantengono fino a 10 nuovi backup per workbook in `.contami-backups` e bloccano modifiche esterne concorrenti. Per dettagli e recupero consulta [ISTRUZIONI.md](ISTRUZIONI.md).
+Nella candidata **1.29.0**, usa **Chiudi anno** e scegli un nome libero per il nuovo file e per l’eventuale coppia Numbers/Excel. L’anno successivo si attiva dopo la verifica delle copie. Controlla prima i movimenti di gennaio successivo in Transazioni: vengono riportati nel nuovo workbook senza incidere sul saldo al 31 dicembre. I salvataggi mantengono fino a 10 nuovi backup per workbook in `.contami-backups` e bloccano modifiche esterne concorrenti. Per dettagli e recupero consulta [ISTRUZIONI.md](ISTRUZIONI.md).
 
 La versione **1.27.6** è [pubblicata](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) e raccoglie gli aggiornamenti delle dipendenze già integrati, senza nuove funzioni o migrazioni del workbook v16. I pacchetti macOS/Windows e [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt) sono disponibili nella release; verifica il checksum prima dell'installazione.
 
@@ -46,7 +46,7 @@ Dalla versione **1.28.0**, usa **Mostra investimenti chiusi** o **Mostra compart
 
 Choose **Current year** or **Full history**, then **Print** or **Save PDF**. Generation is local and does not change the workbook. Financial reports keep currencies separate; PDFs contain personal data and deserve the same protection as the workbook.
 
-In source version **1.28.1**, use **Close year** and choose vacant names for the new file and any Numbers/Excel pair. The next year is activated after the copies are verified. Saves retain up to 10 new backups per workbook in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
+In candidate version **1.29.0**, use **Close year** and choose vacant names for the new file and any Numbers/Excel pair. The next year is activated after the copies are verified. Check next January in Transactions first: those postings are carried forward without affecting the December 31 balance. Saves retain up to 10 new backups per workbook in `.contami-backups` and block conflicting external edits. See [INSTRUCTIONS.md](INSTRUCTIONS.md) for details and recovery.
 
 Version **1.27.6** is [published](https://github.com/gloutchov/ContaMi/releases/tag/v1.27.6) and collects the dependency updates already integrated, without new features or workbook v16 migrations. The release provides macOS/Windows packages and [SHA256SUMS.txt](https://github.com/gloutchov/ContaMi/releases/download/v1.27.6/SHA256SUMS.txt); verify the checksum before installation.
 

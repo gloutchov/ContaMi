@@ -7,6 +7,7 @@ import { PageHeader } from "../components/PageHeader";
 import { useI18n } from "../i18n/I18nContext";
 import { formatCurrency, formatDate, todayIso } from "../utils/format";
 import { recentRecurringExpensesAsOf, recentTransactionsAsOf } from "../utils/overviewTransactions";
+import { throughActiveYear } from "../../domain/yearBoundary";
 
 export function OverviewView({ snapshot, onCreate, onOpen }: { snapshot: FinanceSnapshot; onCreate: () => void; onOpen: () => void }) {
   const { t, language } = useI18n();
@@ -14,7 +15,7 @@ export function OverviewView({ snapshot, onCreate, onOpen }: { snapshot: Finance
   const { metrics, data } = snapshot;
   const categoriesMax = metrics.categories[0]?.amount ?? 1;
   const months = metrics.months.map((item) => ({ ...item, label: new Intl.DateTimeFormat(language === "it" ? "it-IT" : "en-GB", { month: "short" }).format(new Date(`${item.month}-01T12:00:00Z`)) }));
-  const today = todayIso();
+  const today = throughActiveYear(data, todayIso());
   const recent = recentTransactionsAsOf(data.transactions, today);
   const recentRecurringExpenses = recentRecurringExpensesAsOf(data.transactions, data.recurringItems, today);
   const history = metrics.history.map((item) => ({ ...item, year: String(item.year) }));
