@@ -199,6 +199,7 @@ ContaMì/
 │   │   ├── modernDependencyProbe.mjs   # regressioni advisory in processo con tempo/memoria limitati
 │   │   └── syntheticZip.ts             # corpus ZIP sintetico, mai workbook privati
 │   ├── e2e/
+│   │   ├── fixtures.ts                 # orologio demo deterministico / deterministic demo clock
 │   │   ├── accessibility.spec.ts       # IT/EN, chiaro/scuro, focus e layout a 1080 px
 │   │   ├── cash-registers.spec.ts      # Casse, trasferimenti, KPI separati e indicatori di perdita
 │   │   ├── property-reports.spec.ts    # report immobili IT/EN, chiaro/scuro, periodo e azioni
@@ -288,7 +289,7 @@ ContaMì/
 ├── index.html                           # host renderer e CSP
 ├── package.json / package-lock.json     # comandi, dipendenze e packaging
 ├── eslint.config.js                     # qualità TypeScript/React
-├── playwright.config.ts                 # browser QA riproducibile a 1080 px
+├── playwright.config.ts                 # browser QA riproducibile a 1080 px, timezone Europe/Rome
 ├── playwright.landing.config.ts         # QA landing su server statico senza live reload
 ├── tsconfig.json                        # compilazione, tipi e import TypeScript espliciti nella configurazione
 ├── vite.config.ts                       # build renderer, CSP e caricamento Vite nativo compatibile

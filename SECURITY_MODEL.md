@@ -1,6 +1,6 @@
 # ContaMì — Modello di sicurezza / Security model
 
-Versione del documento / Document version: 2026-12-30 · Applicazione / Application: 1.30.1
+Versione del documento / Document version: 2027-01-01 · Applicazione / Application: 1.30.2
 
 **Policy audit corrente — 22/11/2026:** l’eccezione temporanea per `GHSA-fc5q-39xc-vjpf` è rimossa. GitHub ha ritirato l’advisory il 18/11/2026 alle 15:38 UTC come «not a security issue». `npm run audit:ci` esegue e mostra l’audit completo, con soglia info; termina con successo solo se il report non contiene finding. `scripts/dependency-audit-policy.json` conserva soltanto `schemaVersion` 1. Qualsiasi advisory, una chiave `temporaryException` residua, un report incoerente o un errore del registry bloccano il gate. Le dichiarazioni di audit zero e di eccezioni nelle sezioni storiche descrivono le verifiche di quelle date. [Policy corrente e resoconto della rimozione](documents/dependency-maintenance.md).
 
@@ -777,3 +777,9 @@ The `glob` copy shipped through ExcelJS and Archiver moves to 14.0.7. `cross-spa
 Il workflow `.github/workflows/release.yml` non concede permessi predefiniti al `GITHUB_TOKEN`. Il job package su macOS/Windows richiede solo `contents: read`, non conserva le credenziali Git del checkout (`persist-credentials: false`) ed esegue il packaging senza pubblicazione. Solo il job publish richiede `contents: write` per pubblicare la release su un tag autorizzato. Azioni fissate ai cinque SHA upstream già verificati, artifact della stessa run, gate audit, preflight, smoke, verifica dei digest e manifesto SHA-256 invariati. La separazione riduce il rischio di scrittura sul repository durante installazione e build; non rende automaticamente affidabili dipendenze o artifact. I pacchetti restano non firmati.
 
 The `.github/workflows/release.yml` workflow grants no default `GITHUB_TOKEN` permissions. macOS/Windows package jobs require only `contents: read`, do not persist checkout Git credentials (`persist-credentials: false`), and package without publishing. Only the publish job requires `contents: write` to publish a release from an authorized tag. The five existing verified upstream SHA pins, same-run artifacts, audit, preflight, smoke gates, digest checking and SHA-256 manifest remain unchanged. Separation reduces repository write access during install and build; it does not automatically establish trust in dependencies or artifacts. Packages remain unsigned.
+
+## M53 — Audit dipendenze e orologio dei test / Dependency audit and test clock
+
+L'override glob 15.0.14 sostituisce la precedente risoluzione 14.0.7 nell'albero di produzione e packaging; js-yaml 4.3.3 resta di sviluppo. L'audit npm completo del candidato riporta zero senza eccezioni; i consumer e il packaging nativo devono essere rivalidati prima della distribuzione. L'orologio fisso risiede solo nelle fixture Playwright, non nel renderer di produzione. Non cambiano versione schema v18, IPC, CSP, rete, permessi, dati, backup o gestione transazioni. [Advisory e limiti](documents/dependency-maintenance.md#1-gennaio-2027--ci-e-sicurezza-dipendenze--ci-and-dependency-security).
+
+The dependency update affects the production/packaging glob tree and development-only js-yaml. Full audit is clean without exceptions; native packaging remains a release gate. The deterministic clock is confined to Playwright fixtures. No production trust-boundary, schema, persistence or financial logic changes.

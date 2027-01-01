@@ -8,6 +8,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:4173",
     viewport: { width: 1_080, height: 800 },
     locale: "en-US",
+    timezoneId: "Europe/Rome",
     colorScheme: "light",
     reducedMotion: "reduce",
     trace: "retain-on-failure",

@@ -66,7 +66,7 @@ describe("legacy consumer migrations", () => {
     expect(await zip.file("inline [literal].txt").async("string")).toBe("literal text");
   });
 
-  it("preserves archiver-utils glob expansion and exclusion through glob 14", async () => {
+  it("preserves archiver-utils glob expansion and exclusion through the resolved glob consumer", async () => {
     const root = await corpus();
     const fromArchiver = createRequire(fromExcel.resolve("archiver"));
     const utils = fromArchiver("archiver-utils");

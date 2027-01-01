@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 for (const language of ["it", "en"] as const) {
   test(`relative colours across compact charts (${language})`, async ({ page }, testInfo) => {
@@ -18,7 +18,7 @@ for (const language of ["it", "en"] as const) {
     await page.getByRole("navigation").getByRole("button", { name: italian ? "Immobili" : "Properties", exact: true }).click();
     await page.getByRole("heading", { name: "City apartment" }).click();
     const dialog = page.getByRole("dialog", { name: "City apartment" });
-    const year = new Date().getFullYear();
+    const year = await page.evaluate(() => new Date().getFullYear());
     const heatingButton = italian ? "Lettura Riscaldamento" : "Heating reading";
     for (const [offset, total] of [[2, "130"], [1, "90"], [0, "110"]] as const) {
       await dialog.getByRole("button", { name: heatingButton }).click();

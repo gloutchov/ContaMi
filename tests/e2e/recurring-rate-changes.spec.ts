@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("previews a future-only rate change from the keyboard in IT/light and EN/dark", async ({ page }) => {
   const consoleErrors: string[] = [];
@@ -17,7 +17,8 @@ test("previews a future-only rate change from the keyboard in IT/light and EN/da
   await expect(dialogIt.getByRole("spinbutton", { name: /Tariffa base/ })).toBeDisabled();
   await dialogIt.getByRole("button", { name: "Cambia tariffa" }).click();
   await dialogIt.getByLabel("Nuovo importo").fill("14.99");
-  await dialogIt.getByLabel("Mese di decorrenza").fill(`${new Date().getFullYear()}-10`);
+  const activeYear = await page.evaluate(() => new Date().getFullYear());
+  await dialogIt.getByLabel("Mese di decorrenza").fill(`${activeYear}-10`);
   await expect(dialogIt).toContainText("Scadenze pianificate da aggiornare: 1.");
 
   page.once("dialog", async (confirmation) => {
