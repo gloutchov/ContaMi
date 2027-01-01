@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("creates, edits, closes and reopens one vehicle installment plan in IT/EN and dark/light", async ({ page }) => {
   const consoleErrors: string[] = [];
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   await page.goto("/");
-  const activeYear = new Date().getFullYear();
+  const activeYear = await page.evaluate(() => new Date().getFullYear());
 
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Italiano" }).click();

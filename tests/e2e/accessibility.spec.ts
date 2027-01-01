@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator } from "./fixtures";
 
 test("supports IT/EN, light/dark and keyboard-safe dialogs at 1080 px", async ({ page }) => {
   test.setTimeout(60_000);
@@ -43,7 +43,7 @@ test("supports IT/EN, light/dark and keyboard-safe dialogs at 1080 px", async ({
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  const activeYear = new Date().getFullYear();
+  const activeYear = await page.evaluate(() => new Date().getFullYear());
   await expect(page.locator(".financial-chart-svg").first()).toBeVisible();
   const overviewCharts = await page.locator(".financial-chart-svg").evaluateAll((charts) => charts.map((chart) => {
     const box = chart.getBoundingClientRect();
@@ -83,7 +83,7 @@ test("supports IT/EN, light/dark and keyboard-safe dialogs at 1080 px", async ({
   const wealthChart = page.locator('[aria-label="Wealth compared with prior years"]');
   await wealthChart.locator(".financial-chart-hit-area").nth(1).hover();
   await expect(wealthChart.locator(".financial-chart-tooltip")).toBeVisible();
-  await expect(wealthChart.locator(".financial-chart-tooltip-title")).toHaveText("2025");
+  await expect(wealthChart.locator(".financial-chart-tooltip-title")).toHaveText(String(activeYear - 1));
   const hoveredValues = await wealthChart.locator(".financial-chart-tooltip-value").allTextContents();
   expect(hoveredValues).toHaveLength(4);
   expect(hoveredValues.every((value) => /\d/.test(value))).toBe(true);

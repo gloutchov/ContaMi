@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { setTimeout } from "node:timers/promises";
+import { Readable } from "node:stream";
 
 const [mode, consumerEntry, cwd] = process.argv.slice(2);
 const requireFromConsumer = createRequire(consumerEntry);
@@ -25,7 +26,9 @@ if (mode === "minimatch") {
   assert.equal(small.match("../a/b/../c/d"), true);
   assert.equal(small.match("x/a/b/y/c/d"), true);
 } else if (mode === "glob") {
-  const { glob, globStream } = requireFromConsumer("glob");
+  // glob 15 replaces globStream with an async iterator. Consume it via
+  // the documented Node stream adapter; the same cancellation checks apply.
+  const { glob, globIterate } = requireFromConsumer("glob");
   for (const stream of [false, true]) {
     const controller = new AbortController();
     const reason = new Error("synthetic-traversal-budget");
@@ -37,7 +40,7 @@ if (mode === "minimatch") {
     const options = { cwd, signal: controller.signal, fs: countedFs };
     await assert.rejects(async () => {
       if (stream) {
-        for await (const entry of globStream("**", options)) void entry;
+        for await (const entry of Readable.from(globIterate("**", options))) void entry;
       } else await glob("**", options);
     }, /synthetic-traversal-budget/);
     const atReject = reads;

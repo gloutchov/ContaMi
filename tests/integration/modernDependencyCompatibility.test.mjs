@@ -103,7 +103,8 @@ describe("modern glob/minimatch consumers", () => {
     await put(src, "sources/private.txt");
     const archive = path.join(root, "synthetic.asar");
     await asar.createPackageWithOptions(src, archive, { dot: true,
-      globOptions: { ignore: ["**/sources/**"] }, unpack: "*.node", unpackDir: "loose" });
+      // glob 15 evaluates relative ignores against cwd, including for absolute matches.
+      globOptions: { cwd: src, ignore: ["**/sources/**"] }, unpack: "*.node", unpackDir: "loose" });
     const names = asar.listPackage(archive).map(name => name.replaceAll("\\", "/"));
     expect(names).toContain(`/dist/${unicode}`);
     expect(names).toContain("/dist/.visible.txt");
