@@ -120,3 +120,23 @@ export function createVehicleAnnualSummaries(data: FinanceData): VehicleAnnualSu
     };
   });
 }
+
+/** Carry annual vehicle actuals without inventing post-disposal years or replacing
+ * an existing aggregate with an empty year when no detailed entries survived. */
+export function vehicleAnnualSummariesAfterRollover(closing: FinanceData): VehicleAnnualSummary[] {
+  const year = closing.meta.activeYear;
+  const detailedIds = new Set(confirmedVehicleEntries(closing)
+    .filter((entry) => entry.date.startsWith(String(year)))
+    .map((entry) => entry.vehicleId));
+  const activeIds = new Set(closing.vehicles.filter((vehicle) => vehicle.active).map((vehicle) => vehicle.id));
+  const existingYearIds = new Set(closing.vehicleAnnualSummaries
+    .filter((summary) => summary.year === year)
+    .map((summary) => summary.vehicleId));
+  const newSummaries = createVehicleAnnualSummaries(closing).filter((summary) => detailedIds.has(summary.vehicleId)
+    || (activeIds.has(summary.vehicleId) && !existingYearIds.has(summary.vehicleId)));
+  const refreshedIds = new Set(newSummaries.map((summary) => summary.vehicleId));
+  return [
+    ...structuredClone(closing.vehicleAnnualSummaries.filter((summary) => summary.year !== year || !refreshedIds.has(summary.vehicleId))),
+    ...newSummaries,
+  ];
+}

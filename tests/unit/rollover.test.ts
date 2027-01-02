@@ -66,7 +66,8 @@ describe("createRolloverFinanceData", () => {
 
     const next = createRolloverFinanceData(current, 2027);
 
-    expect(next.vehicles).toHaveLength(0);
+    expect(next.vehicles).toEqual([{ ...current.vehicles[0], purchasePaymentMode: "financed" }]);
+    expect(next.vehicleAnnualSummaries).toEqual([]);
     expect(next.recurringItems).toHaveLength(0);
     expect(next.recurringRateChanges).toHaveLength(0);
     expect(next.transactions).toHaveLength(0);
