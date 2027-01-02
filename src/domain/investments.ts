@@ -1,5 +1,5 @@
 import type { FinanceData, Investment, InvestmentEntry } from "./models";
-import { canInferOpeningInvestmentUnits, investmentUnitOpeningIndex } from "./investmentUnitOpening";
+import { canInferOpeningInvestmentUnits, investmentUnitGapBetween, investmentUnitOpeningIndex } from "./investmentUnitOpening";
 
 export type InvestmentCorrectionKind = "contribution_correction" | "withdrawal_correction";
 export type LinkedInvestmentMovementKind = "contribution" | "withdrawal";
@@ -36,11 +36,13 @@ export interface InvestmentMovementEvent {
   amount: number;
   correction: boolean;
   orderKey: string;
+  /** Undated balance information from an annual summary; date is a reporting boundary, not a transaction. */
+  aggregate?: true;
 }
 
 export interface InvestmentMovementTotals {
-  initialCapital: number;
-  subsequentContributions: number;
+  initialCapital: number | null;
+  subsequentContributions: number | null;
   liquidations: number;
   balance: number;
 }
@@ -56,10 +58,10 @@ export function addInvestmentMovementTotals(
   left: InvestmentMovementTotals,
   right: InvestmentMovementTotals,
 ): InvestmentMovementTotals {
-  const initialCapital = left.initialCapital + right.initialCapital;
-  const subsequentContributions = left.subsequentContributions + right.subsequentContributions;
+  const initialCapital = left.initialCapital === null || right.initialCapital === null ? null : left.initialCapital + right.initialCapital;
+  const subsequentContributions = left.subsequentContributions === null || right.subsequentContributions === null ? null : left.subsequentContributions + right.subsequentContributions;
   const liquidations = left.liquidations + right.liquidations;
-  return { initialCapital, subsequentContributions, liquidations, balance: initialCapital + subsequentContributions - liquidations };
+  return { initialCapital, subsequentContributions, liquidations, balance: left.balance + right.balance };
 }
 
 export function pensionInvestmentIds(data: FinanceData): Set<string> {
@@ -95,7 +97,7 @@ export function investmentChildren(data: FinanceData, investmentId: string, acti
 
 export function confirmedInvestmentEntries(data: FinanceData, investmentId?: string) {
   const plannedTransactionIds = new Set(data.transactions.filter((item) => item.planned).map((item) => item.id));
-  return data.investmentEntries.filter((entry) => (!investmentId || entry.investmentId === investmentId)
+  return [...data.investmentHistoricalEntries, ...data.investmentEntries].filter((entry) => (!investmentId || entry.investmentId === investmentId)
     && (!entry.transactionId || !plannedTransactionIds.has(entry.transactionId)));
 }
 
@@ -112,21 +114,27 @@ export function investmentUnitTimeline(data: FinanceData, investmentId: string):
       || Number(left.kind === "unit_snapshot") - Number(right.kind === "unit_snapshot")
       || left.id.localeCompare(right.id));
   if (!entries.length) return [];
-  let quantity: number | null = canInferOpeningInvestmentUnits(investmentUnitOpeningIndex(data), entries[0]) ? 0 : null;
+  const openingIndex = investmentUnitOpeningIndex(data);
+  let quantity: number | null = canInferOpeningInvestmentUnits(openingIndex, entries[0]) ? 0 : null;
   let currentDate: string | undefined;
   let openingQuantity: number | null = null;
   const points: InvestmentUnitPoint[] = [];
   for (const entry of entries) {
     if (entry.date !== currentDate) {
+      if (investmentUnitGapBetween(openingIndex, investmentId, currentDate, entry.date)) quantity = null;
       currentDate = entry.date;
       openingQuantity = quantity;
+    }
+    if (entry.kind !== "unit_snapshot" && openingIndex.incompleteYears.get(investmentId)?.has(Number(entry.date.slice(0, 4)))) {
+      quantity = null;
+      openingQuantity = null;
     }
     const before = quantity;
     if (entry.kind === "unit_snapshot") quantity = entry.quantity ?? null;
     else if (quantity !== null) quantity = entry.quantity === undefined
       ? null
       : Math.round((quantity + (entry.kind === "contribution" ? entry.quantity : -entry.quantity)) * 100_000_000) / 100_000_000;
-    if (entry.kind !== "unit_snapshot" && before === null) continue;
+    if (entry.kind !== "unit_snapshot" && before === null && !points.length) continue;
     if (quantity !== null && quantity < -0.000_000_01) throw new Error("NEGATIVE_INVESTMENT_QUANTITY");
     const variation = openingQuantity === null || quantity === null ? null
       : Math.round((quantity - openingQuantity) * 100_000_000) / 100_000_000;
@@ -134,6 +142,10 @@ export function investmentUnitTimeline(data: FinanceData, investmentId: string):
     const point = { date: entry.date, quantity, variation };
     if (last?.date === entry.date) points[points.length - 1] = point;
     else points.push(point);
+  }
+  if (currentDate && investmentUnitGapBetween(openingIndex, investmentId, currentDate, `${data.meta.activeYear}-01-01`)) {
+    const lastGap = Math.max(...(openingIndex.incompleteYears.get(investmentId) ?? []));
+    points.push({ date: `${lastGap}-12-31`, quantity: null, variation: null });
   }
   return points;
 }
@@ -143,90 +155,119 @@ export function investmentUnitBalance(data: FinanceData, investmentId: string): 
   return last?.quantity ?? undefined;
 }
 
+const cents = (amount: number) => Math.round(amount * 100);
+
+/** Each year with missing or inconsistent dated cashflow details has unreliable intrayear return/quantity history. */
+export function investmentIncompleteMovementYears(data: FinanceData, investmentId: string): Set<number> {
+  const details = confirmedInvestmentEntries(data, investmentId);
+  return new Set(data.investmentAnnualSummaries.filter((summary) => summary.investmentId === investmentId
+    && summary.year < data.meta.activeYear
+    && (["contribution", "withdrawal"] as const).some((kind) => {
+      const annualAmount = kind === "contribution" ? summary.contributions : summary.withdrawals;
+      const datedAmount = details.filter((entry) => entry.kind === kind && entry.date.startsWith(String(summary.year)))
+        .reduce((sum, entry) => sum + entry.amount, 0);
+      return cents(annualAmount) !== cents(datedAmount);
+    })).map((summary) => summary.year));
+}
+
+export function investmentPositionHasIncompleteHistory(data: FinanceData, investmentId: string): boolean {
+  const children = investmentChildren(data, investmentId);
+  return children.length ? children.some((child) => investmentPositionHasIncompleteHistory(data, child.id))
+    : investmentIncompleteMovementYears(data, investmentId).size > 0;
+}
+
 export function investmentMovementEvents(data: FinanceData, investmentId: string): InvestmentMovementEvent[] {
-  const annualByYear = new Map(data.investmentAnnualSummaries
-    .filter((item) => item.investmentId === investmentId)
-    .map((item) => [item.year, item]));
-  const detailed = confirmedInvestmentEntries(data, investmentId)
-    .filter((entry) => investmentEntryMovementKind(entry.kind));
-  const detailedKindsByYear = new Map<number, Set<LinkedInvestmentMovementKind>>();
+  const detailed = confirmedInvestmentEntries(data, investmentId).filter((entry) => investmentEntryMovementKind(entry.kind));
+  const byYear = new Map<number, InvestmentEntry[]>();
   for (const entry of detailed) {
-    if (isInvestmentCorrectionKind(entry.kind) || entry.kind === "unit_snapshot") continue;
-    const kind = investmentEntryMovementKind(entry.kind);
-    if (!kind) continue;
     const year = Number(entry.date.slice(0, 4));
-    const kinds = detailedKindsByYear.get(year) ?? new Set<LinkedInvestmentMovementKind>();
-    kinds.add(kind);
-    detailedKindsByYear.set(year, kinds);
+    const rows = byYear.get(year) ?? [];
+    rows.push(entry);
+    byYear.set(year, rows);
   }
+  const summaries = new Map(data.investmentAnnualSummaries.filter((item) => item.investmentId === investmentId).map((summary) => [summary.year, summary]));
   const events: InvestmentMovementEvent[] = [];
-
-  for (const summary of annualByYear.values()) {
-    const date = `${summary.year}-12-31`;
-    const detailedKinds = detailedKindsByYear.get(summary.year);
-    if (summary.contributions > 0 && (summary.year < data.meta.activeYear || !detailedKinds?.has("contribution"))) {
-      events.push({ date, kind: "contribution", amount: summary.contributions, correction: false, orderKey: `0-summary-${summary.year}` });
-    }
-    if (summary.withdrawals > 0 && (summary.year < data.meta.activeYear || !detailedKinds?.has("withdrawal"))) {
-      events.push({ date, kind: "withdrawal", amount: summary.withdrawals, correction: false, orderKey: `1-summary-${summary.year}` });
-    }
-  }
-
-  for (const entry of detailed) {
-    const kind = investmentEntryMovementKind(entry.kind);
-    if (!kind) continue;
+  const pushDetail = (entry: InvestmentEntry, kind: LinkedInvestmentMovementKind) => {
     const correction = isInvestmentCorrectionKind(entry.kind);
-    const year = Number(entry.date.slice(0, 4));
-    const historicalSummary = year < data.meta.activeYear ? annualByYear.get(year) : undefined;
-    const summarizedAmount = kind === "contribution" ? historicalSummary?.contributions : historicalSummary?.withdrawals;
-    if (!correction && summarizedAmount !== undefined && summarizedAmount > 0) continue;
     events.push({ date: entry.date, kind, amount: entry.amount, correction, orderKey: `${kind === "contribution" ? 0 : 1}-${correction ? 1 : 0}-entry-${entry.id}` });
+  };
+  for (const year of new Set([...byYear.keys(), ...summaries.keys()])) {
+    const rows = byYear.get(year) ?? [];
+    const summary = summaries.get(year);
+    for (const kind of ["contribution", "withdrawal"] as const) {
+      const normalRows = rows.filter((entry) => entry.kind === kind);
+      const annualAmount = kind === "contribution" ? summary?.contributions : summary?.withdrawals;
+      const normalAmount = normalRows.reduce((sum, entry) => sum + entry.amount, 0);
+      // A zero in legacy imported consuntivi may mean an absent component. The existing
+      // compatibility rule uses recorded details once, never a zero summary in addition.
+      // Such a mismatch remains incomplete coverage for quantities and period returns.
+      const useSummary = annualAmount !== undefined && annualAmount > 0 && (year < data.meta.activeYear || normalRows.length === 0);
+      // Conflicting detail exceeding the authoritative historical annual amount is preserved for inspection,
+      // but it cannot also be posted to totals. Incomplete subsets use an explicitly aggregate residual.
+      const conflicting = useSummary && cents(normalAmount) > cents(annualAmount!);
+      if (!conflicting) normalRows.forEach((entry) => pushDetail(entry, kind));
+      if (useSummary) {
+        const residual = conflicting ? annualAmount! : Math.max(0, cents(annualAmount! - normalAmount) / 100);
+        if (residual > 0) events.push({ date: `${year}-12-31`, kind, amount: residual, correction: false,
+          orderKey: `${kind === "contribution" ? 0 : 1}-summary-${year}`, aggregate: true });
+      }
+      rows.filter((entry) => isInvestmentCorrectionKind(entry.kind) && investmentEntryMovementKind(entry.kind) === kind)
+        .forEach((entry) => pushDetail(entry, kind));
+    }
   }
   return events.sort((left, right) => left.date.localeCompare(right.date) || left.orderKey.localeCompare(right.orderKey));
 }
 
 export function investmentMovementTotals(data: FinanceData, investmentId: string): InvestmentMovementTotals {
-  const totals = emptyMovementTotals();
-  let foundInitialContribution = false;
-  for (const event of investmentMovementEvents(data, investmentId)) {
-    if (event.kind === "withdrawal") {
-      totals.liquidations += event.amount;
-    } else if (!event.correction && !foundInitialContribution) {
-      totals.initialCapital = event.amount;
-      foundInitialContribution = true;
-    } else {
-      totals.subsequentContributions += event.amount;
-    }
-  }
-  totals.balance = totals.initialCapital + totals.subsequentContributions - totals.liquidations;
-  return totals;
+  const events = investmentMovementEvents(data, investmentId);
+  const normalContributions = events.filter((event) => event.kind === "contribution" && !event.correction);
+  const first = normalContributions[0];
+  const initialUnknown = first !== undefined && normalContributions.some((event) => event.aggregate && event.date.slice(0, 4) <= first.date.slice(0, 4));
+  const contributions = events.filter((event) => event.kind === "contribution").reduce((sum, event) => sum + event.amount, 0);
+  const liquidations = events.filter((event) => event.kind === "withdrawal").reduce((sum, event) => sum + event.amount, 0);
+  const initialCapital = initialUnknown ? null : first?.amount ?? 0;
+  return { initialCapital, subsequentContributions: initialCapital === null ? null : contributions - initialCapital,
+    liquidations, balance: contributions - liquidations };
 }
 
-export function latestInvestmentValue(data: FinanceData, investmentId: string): number {
-  return confirmedInvestmentEntries(data, investmentId)
-    .filter((entry) => entry.kind === "contribution" || entry.kind === "withdrawal" || entry.kind === "valuation")
-    .sort((left, right) => left.date.localeCompare(right.date) || investmentValueEntryOrder(left.kind) - investmentValueEntryOrder(right.kind))
+function valueAfterSummary(
+  entries: InvestmentEntry[], summaries: FinanceData["investmentAnnualSummaries"], activeYear: number,
+): number {
+  const start = summaries.filter((summary) => summary.year < activeYear
+    || !entries.some((entry) => entry.date.startsWith(String(summary.year)) && (entry.kind === "contribution" || entry.kind === "withdrawal"
+      || (entry.kind === "valuation" && !isRolloverOpeningValuation(entry)))))
+    .sort((a, b) => a.year - b.year).at(-1);
+  return entries.filter((entry) => (!start || (entry.date > `${start.year}-12-31` && !isRolloverOpeningValuation(entry)))
+      && (entry.kind === "contribution" || entry.kind === "withdrawal" || entry.kind === "valuation"))
+    .sort((left, right) => left.date.localeCompare(right.date) || investmentValueEntryOrder(left.kind) - investmentValueEntryOrder(right.kind) || left.id.localeCompare(right.id))
     .reduce((value, entry) => {
       if (entry.kind === "contribution") return value + entry.amount;
       if (entry.kind === "withdrawal") return Math.max(0, value - entry.amount);
       return entry.amount;
-    }, 0);
+    }, start?.closingValue ?? 0);
+}
+
+export function latestInvestmentValue(data: FinanceData, investmentId: string): number {
+  return valueAfterSummary(confirmedInvestmentEntries(data, investmentId),
+    data.investmentAnnualSummaries.filter((summary) => summary.investmentId === investmentId), data.meta.activeYear);
 }
 
 export type InvestmentValueTrend = "up" | "down";
 
 export function investmentValuationTrend(data: FinanceData, investmentId: string): InvestmentValueTrend | undefined {
-  const valuations = confirmedInvestmentEntries(data, investmentId).filter((entry) => entry.kind === "valuation");
+  const valuations = confirmedInvestmentEntries(data, investmentId).filter((entry) => entry.kind === "valuation" && !isRolloverOpeningValuation(entry));
   const valuationYears = new Set(valuations.map((entry) => Number(entry.date.slice(0, 4))));
-  const summaries = data.investmentAnnualSummaries
-    .filter((summary) => summary.investmentId === investmentId)
-    .filter((summary) => summary.year < data.meta.activeYear || !valuationYears.has(summary.year));
-  const summaryYears = new Set(summaries.map((summary) => summary.year));
+  const summaries = data.investmentAnnualSummaries.filter((summary) => summary.investmentId === investmentId)
+    // Annual-only values are fallback observations; do not hide genuine dated valuations or add a fake opening point.
+    .filter((summary) => {
+      if (summary.closingValueObservedAt !== undefined) return !valuations.some((entry) => entry.date === summary.closingValueObservedAt);
+      // A newer annual closing balance without an observation date is not a newer valuation.
+      // Older annual-only balances remain a legacy comparison fallback before actual observations.
+      return !valuationYears.has(summary.year) && !valuations.some((entry) => entry.date <= `${summary.year}-12-31`);
+    });
   const observations = [
-    ...summaries.map((summary) => ({ date: `${summary.year}-12-31`, orderKey: `0-summary-${summary.year}`, value: summary.closingValue })),
-    ...valuations
-      .filter((entry) => !summaryYears.has(Number(entry.date.slice(0, 4))))
-      .map((entry) => ({ date: entry.date, orderKey: `1-valuation-${entry.id}`, value: entry.amount })),
+    ...summaries.map((summary) => ({ date: summary.closingValueObservedAt ?? `${summary.year}-12-31`, orderKey: `0-summary-${summary.year}`, value: summary.closingValue })),
+    ...valuations.map((entry) => ({ date: entry.date, orderKey: `1-valuation-${entry.id}`, value: entry.amount })),
   ].sort((left, right) => left.date.localeCompare(right.date) || left.orderKey.localeCompare(right.orderKey));
   if (observations.length < 2) return undefined;
   const previous = observations.at(-2)!.value;
@@ -304,24 +345,21 @@ export function regularInvestments(data: FinanceData): Investment[] {
 export function portfolioValues(data: FinanceData): { investments: number; pensions: number; combined: number } {
   const pensionIds = pensionInvestmentIds(data);
   const parents = new Set(data.investments.flatMap((item) => item.parentInvestmentId ? [item.parentInvestmentId] : []));
-  const plannedTransactionIds = new Set(data.transactions.filter((item) => item.planned).map((item) => item.id));
-  const entriesByInvestment = new Map<string, typeof data.investmentEntries>();
-  for (const entry of data.investmentEntries) {
-    if (entry.transactionId && plannedTransactionIds.has(entry.transactionId)) continue;
-    if (isInvestmentCorrectionKind(entry.kind) || entry.kind === "unit_snapshot") continue;
+  const entriesByInvestment = new Map<string, InvestmentEntry[]>();
+  for (const entry of confirmedInvestmentEntries(data)) {
     const entries = entriesByInvestment.get(entry.investmentId) ?? [];
     entries.push(entry);
     entriesByInvestment.set(entry.investmentId, entries);
   }
+  const summariesByInvestment = new Map<string, FinanceData["investmentAnnualSummaries"]>();
+  for (const summary of data.investmentAnnualSummaries) {
+    const summaries = summariesByInvestment.get(summary.investmentId) ?? [];
+    summaries.push(summary);
+    summariesByInvestment.set(summary.investmentId, summaries);
+  }
   const valueByInvestment = new Map<string, number>();
-  for (const [investmentId, entries] of entriesByInvestment) {
-    const value = entries.sort((left, right) => left.date.localeCompare(right.date) || investmentValueEntryOrder(left.kind) - investmentValueEntryOrder(right.kind))
-      .reduce((current, entry) => {
-        if (entry.kind === "contribution") return current + entry.amount;
-        if (entry.kind === "withdrawal") return Math.max(0, current - entry.amount);
-        return entry.amount;
-      }, 0);
-    valueByInvestment.set(investmentId, value);
+  for (const investmentId of new Set([...entriesByInvestment.keys(), ...summariesByInvestment.keys()])) {
+    valueByInvestment.set(investmentId, valueAfterSummary(entriesByInvestment.get(investmentId) ?? [], summariesByInvestment.get(investmentId) ?? [], data.meta.activeYear));
   }
   const leaves = data.investments.filter((item) => item.active && !parents.has(item.id));
   const pensions = leaves.filter((item) => pensionIds.has(item.id)).reduce((sum, item) => sum + (valueByInvestment.get(item.id) ?? 0), 0);

@@ -80,6 +80,24 @@ describe("historical view helpers", () => {
     ]);
   });
 
+  it("never sums historical values of compartments in distinct currencies", () => {
+    const data = createEmptyFinanceData(2027);
+    const parent = crypto.randomUUID(); const first = crypto.randomUUID(); const second = crypto.randomUUID();
+    data.investments.push(
+      { id: parent, name: "Synthetic group", kind: "fund", provider: "", currency: "EUR", active: true, openedAt: "2026-01-01", notes: "" },
+      { id: first, name: "Euro", kind: "fund", parentInvestmentId: parent, provider: "", currency: "EUR", active: true, openedAt: "2026-01-01", notes: "" },
+      { id: second, name: "Dollar", kind: "fund", parentInvestmentId: parent, provider: "", currency: "USD", active: true, openedAt: "2026-01-01", notes: "" },
+    );
+    data.investmentAnnualSummaries.push(
+      { investmentId: first, year: 2026, closingValue: 110, contributions: 100, withdrawals: 0 },
+      { investmentId: second, year: 2026, closingValue: 210, contributions: 200, withdrawals: 0 },
+    );
+    expect(investmentValueHistory(data, parent)).toEqual([]);
+    expect(investmentValueTimeline(data, parent)).toEqual([]);
+    expect(investmentValueTimeline(data, first).at(-1)?.closingValue).toBe(110);
+    expect(investmentValueTimeline(data, second).at(-1)?.closingValue).toBe(210);
+  });
+
   it("keeps every dated investment valuation in the chart timeline", () => {
     const data = createEmptyFinanceData(2026);
     const investmentId = crypto.randomUUID();
@@ -109,7 +127,8 @@ describe("historical view helpers", () => {
     );
 
     expect(investmentValueTimeline(data, investmentId)).toEqual([
-      { date: "2025-12-31", investedValue: 900, closingValue: 950 },
+      { date: "2025-06-10", investedValue: 999, closingValue: 999 },
+      { date: "2025-12-31", investedValue: 900, closingValue: 950, historicalAggregate: true },
       { date: "2026-01-10", investedValue: 950, closingValue: 1_000 },
       { date: "2026-02-10", investedValue: 950, closingValue: 1_080 },
     ]);

@@ -157,6 +157,20 @@
 .trend-cost-economical { fill: #27a76c; }
 .trend-cost-moderate { fill: #ed942b; }
 .trend-cost-expensive { fill: #df5353; }
+.rental-cash-flow-chart { min-width: 0; }
+.rental-cash-flow-chart .financial-chart-legend { margin-bottom: 6px; animation: none; }
+.trend-bars-cash-flow { height: 212px; }
+.trend-bars-cash-flow:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.trend-bars-cash-flow .trend-column { min-width: 164px; flex-basis: 164px; grid-template-rows: 40px 122px 22px; }
+.rental-cash-flow-values { width: 100%; max-width: 192px; margin-inline: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding-bottom: 4px; }
+.rental-cash-flow-value { display: grid; gap: 4px; overflow: visible; text-overflow: clip; white-space: normal; font-size: 10px; font-variant-numeric: tabular-nums; }
+.rental-cash-flow-value > small { font-size: 9px; padding: 0; }
+.rental-cash-flow-value > span { overflow-wrap: anywhere; color: var(--text); }
+.trend-bars-cash-flow .trend-track { max-width: 192px; margin-inline: auto; border: 0; }
+.rental-income-fill { fill: #4e94a7; }
+.rental-cash-flow-grid { stroke: var(--border); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; stroke-width: 1; }
+.rental-cash-flow-zero { stroke: var(--muted); vector-effect: non-scaling-stroke; stroke-width: 1; }
+.rental-cash-flow-fill { vector-effect: non-scaling-stroke; }
 
 @keyframes financial-chart-line-in {
   to { stroke-dashoffset: 0; }

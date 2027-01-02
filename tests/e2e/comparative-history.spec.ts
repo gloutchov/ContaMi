@@ -55,7 +55,25 @@ for (const language of ["it", "en"] as const) {
     await page.getByRole("heading", { name: "Rental apartment" }).click();
     const rental = page.getByRole("dialog", { name: "Rental apartment" });
     await expect(rental.locator(".history-chart").first()).toBeVisible();
-    await expect(rental.locator(".trend-bars")).toHaveCount(0);
+    const rentalChart = rental.getByRole("group", { name: italian ? "Andamento entrate e uscite" : "Income and expense trends", exact: true });
+    await expect(rentalChart).toBeVisible();
+    await expect(rentalChart.locator(".trend-column")).toHaveCount(5);
+    await expect(rentalChart.locator('rect[data-series="income"].rental-income-fill')).toHaveCount(5);
+    await expect(rentalChart.locator('rect[data-series="expenses"].trend-cost-economical')).toHaveCount(2);
+    await expect(rentalChart.locator('rect[data-series="expenses"].trend-cost-expensive')).toHaveCount(1);
+    await expect(rentalChart.locator('rect[data-series="expenses"].trend-cost-moderate')).toHaveCount(2);
+    const maxIncomeBar = rentalChart.locator('rect[data-series="income"]').nth(1);
+    await expect(maxIncomeBar).toHaveAttribute("height", "100");
+    const biggestExpenseBar = rentalChart.locator('rect[data-series="expenses"]').first();
+    expect(Number(await biggestExpenseBar.getAttribute("height"))).toBeCloseTo(1_250 / 8_700 * 100);
+    const zeroIncomeBar = rentalChart.locator('rect[data-series="income"][height="0"]');
+    await expect(zeroIncomeBar).toHaveCount(1);
+    await expect(rentalChart.locator("[style]")).toHaveCount(0);
+    await expect(rentalChart.getByRole("img").first()).toHaveAccessibleName(new RegExp(String(year - 2)));
+    await expect(rentalChart.getByRole("img").last()).toHaveAccessibleName(new RegExp(String(year)));
+    await rentalChart.focus();
+    await expect(rentalChart).toBeFocused();
+    await rental.locator(".rental-cash-flow-chart").screenshot({ path: testInfo.outputPath("synthetic-rental-cash-flow.png") });
     await page.keyboard.press("Escape");
     await page.getByRole("navigation").getByRole("button", { name: italian ? "Automobile" : "Vehicles", exact: true }).click();
     await page.getByRole("heading", { name: "Current demo car" }).click();
@@ -63,3 +81,39 @@ for (const language of ["it", "en"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+
+test("rental charts keep every dated pair keyboard-scrollable on longer histories", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("button", { name: "Properties", exact: true }).click();
+  const card = page.locator(".entity-card").filter({ has: page.getByRole("heading", { name: "Rental apartment" }) });
+  const year = await page.evaluate(() => new Date().getFullYear());
+  const extraDates = ["10-02", "10-03", "10-04", "10-05"];
+  for (const date of extraDates) {
+    await card.getByRole("button", { name: "New entry" }).click();
+    const form = page.getByRole("dialog", { name: "New entry" });
+    await form.getByLabel("Date", { exact: true }).fill(`${year}-${date}`);
+    await form.getByRole("combobox", { name: "Type", exact: true }).selectOption("expense");
+    await form.getByRole("combobox", { name: "Category", exact: true }).selectOption({ label: "Home" });
+    await form.getByRole("textbox", { name: "Description" }).fill(`Synthetic maintenance ${date}`);
+    await form.getByRole("spinbutton", { name: "Amount" }).fill("75");
+    await form.getByRole("combobox", { name: "Payment method" }).selectOption({ label: "Carta" });
+    await form.getByRole("combobox", { name: "Account" }).selectOption({ label: "Main account" });
+    await form.getByRole("button", { name: "Save" }).click();
+    await expect(form).not.toBeVisible();
+  }
+  await card.click();
+  const rental = page.getByRole("dialog", { name: "Rental apartment" });
+  const rentalChart = rental.getByRole("group", { name: "Income and expense trends", exact: true });
+  await expect(rentalChart.getByRole("img")).toHaveCount(9);
+  expect(await rentalChart.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await rentalChart.focus();
+  await expect(rentalChart).toBeFocused();
+  await page.keyboard.press("End");
+  await expect.poll(() => rentalChart.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(rentalChart.getByRole("img").last()).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.press("Home");
+  await expect.poll(() => rentalChart.evaluate((element) => element.scrollLeft)).toBe(0);
+  await expect(rentalChart.getByRole("img").first()).toBeInViewport({ ratio: 0.95 });
+});

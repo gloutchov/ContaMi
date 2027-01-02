@@ -66,7 +66,8 @@ describe("createRolloverFinanceData", () => {
 
     const next = createRolloverFinanceData(current, 2027);
 
-    expect(next.vehicles).toHaveLength(0);
+    expect(next.vehicles).toEqual([{ ...current.vehicles[0], purchasePaymentMode: "financed" }]);
+    expect(next.vehicleAnnualSummaries).toEqual([]);
     expect(next.recurringItems).toHaveLength(0);
     expect(next.recurringRateChanges).toHaveLength(0);
     expect(next.transactions).toHaveLength(0);
@@ -169,7 +170,8 @@ describe("createRolloverFinanceData", () => {
     expect(next.accounts[0].openingBalance).toBe(1_375);
     expect(next.accounts[0].openedAt).toBe("2020-01-01");
     expect(next.propertyEntries).toMatchObject([{ propertyId, date: "2027-01-01", amount: 230_000 }]);
-    expect(next.investmentEntries).toMatchObject([{ investmentId, date: "2027-01-01", amount: 20_000 }]);
+    expect(next.investmentEntries).toEqual([]);
+    expect(next.investmentHistoricalEntries).toMatchObject([{ investmentId, date: "2026-12-20", amount: 20_000 }]);
     expect(next.vehicles.map((item) => item.id)).toEqual([vehicleId]);
     expect(next.vehicleEntries).toEqual([]);
     expect(next.recurringItems).toHaveLength(1);
@@ -182,7 +184,7 @@ describe("createRolloverFinanceData", () => {
     expect(next.vehicleAnnualSummaries).toMatchObject([{ vehicleId, year: 2026, totalCosts: 60, fuelCosts: 60, distanceKm: 700, fuelLiters: 35, averageKmPerLiter: 20 }]);
   });
 
-  it("uses the earliest annual investment aggregate as initial capital after rollover", () => {
+  it("preserves the first dated investment contribution and later contributions after rollover", () => {
     const current = createEmptyFinanceData(2026);
     const investmentId = crypto.randomUUID();
     current.investments.push({
@@ -207,8 +209,8 @@ describe("createRolloverFinanceData", () => {
     expect(investmentReturnSeries(next, next.investments[0], "2027-01-31").annual.find((point) => point.year === 2026))
       .toMatchObject({ rate: 150 / 1_050, coverage: "estimated", partialPeriod: true });
     expect(investmentMovementTotals(next, investmentId)).toEqual({
-      initialCapital: 1_200,
-      subsequentContributions: 0,
+      initialCapital: 1_000,
+      subsequentContributions: 200,
       liquidations: 100,
       balance: 1_100,
     });
@@ -235,10 +237,17 @@ describe("createRolloverFinanceData", () => {
     expect(next.investmentEntries.filter((item) => item.kind === "contribution_correction")).toMatchObject([
       { investmentId, date: "2024-12-31", amount: 35 },
     ]);
-    expect(next.investmentEntries.find((item) => item.kind === "contribution_correction")).not.toHaveProperty("transactionId");
+    expect(next.investmentEntries.find((item) => item.kind === "contribution_correction")?.transactionId).toBeUndefined();
     expect(next.transactions).toHaveLength(0);
     expect(next.investmentAnnualSummaries[0]).toMatchObject({ investmentId, year: 2026, contributions: 0, withdrawals: 0 });
     expect(investmentMovementTotals(next, investmentId).subsequentContributions).toBe(35);
+    const correction = next.investmentEntries.find((item) => item.kind === "contribution_correction")!;
+    const updated = applyFinanceCommand(next, { type: "updateInvestmentCorrection", value: { ...correction, amount: 40 } });
+    expect(updated.transactions).toEqual([]);
+    expect(investmentMovementTotals(updated, investmentId).subsequentContributions).toBe(40);
+    const later = createRolloverFinanceData(updated, 2028);
+    expect(later.investmentEntries.filter((item) => item.kind === "contribution_correction")).toHaveLength(1);
+    expect(investmentMovementTotals(later, investmentId).subsequentContributions).toBe(40);
   });
 
   it("carries only the unpaid installments into the next year", () => {

@@ -18,6 +18,21 @@ export function vehicleHasFinancing(data: Pick<FinanceData, "recurringItems" | "
     || data.vehicleAnnualSummaries.some((item) => item.vehicleId === vehicleId && item.installments > 0);
 }
 
+/** Index the same positive financing evidence when processing every vehicle in a rollover. */
+export function financedVehicleIds(data: Pick<FinanceData, "recurringItems" | "vehicleEntries" | "vehicleAnnualSummaries">): Set<string> {
+  const ids = new Set<string>();
+  for (const item of data.recurringItems) {
+    if (item.vehicleId && item.kind === "installment") ids.add(item.vehicleId);
+  }
+  for (const item of data.vehicleEntries) {
+    if (item.kind === "installment") ids.add(item.vehicleId);
+  }
+  for (const item of data.vehicleAnnualSummaries) {
+    if (item.installments > 0) ids.add(item.vehicleId);
+  }
+  return ids;
+}
+
 /** Lifetime paid costs. Acquisition metadata does not create accounting movements. */
 export function vehicleCostMetrics(vehicle: Vehicle, summary: VehicleAnnualSummary, hasFinancing: boolean): VehicleCostMetrics {
   const paymentMode = vehicle.purchasePaymentMode ?? (hasFinancing || summary.installments > 0 ? "financed" : "cash");

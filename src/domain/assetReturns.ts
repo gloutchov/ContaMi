@@ -1,5 +1,5 @@
 import { propertyAnnualSummariesWithLateIncome } from "./annualHistory";
-import { confirmedInvestmentEntries, investmentChildren, isRolloverOpeningValuation } from "./investments";
+import { confirmedInvestmentEntries, investmentChildren, investmentIncompleteMovementYears, investmentMovementTotals, isRolloverOpeningValuation } from "./investments";
 import type { FinanceData, Investment, InvestmentAnnualSummary, PropertyAnnualSummary } from "./models";
 
 export type ReturnCoverage = "complete" | "partial" | "estimated" | "missing";
@@ -150,7 +150,7 @@ function investmentMonthMetrics(
       })),
   ].sort((left, right) => left.date.localeCompare(right.date) || left.order - right.order || left.id.localeCompare(right.id));
   let opening = previousObservations.at(-1);
-  if (!opening && investment.openedAt.startsWith(String(data.meta.activeYear))) {
+  if (!opening && investment.openedAt.startsWith(start.slice(0, 4)) && investmentMovementTotals(data, investment.id).initialCapital !== null) {
     const initialContribution = entries
       .filter((entry) => entry.kind === "contribution" && entry.date <= valuation.date)
       .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id))[0];
@@ -165,6 +165,13 @@ function investmentMonthMetrics(
     }
   }
   if (!opening) return undefined;
+  if ([...investmentIncompleteMovementYears(data, investment.id)].some((year) => {
+    if (year < Number(opening.date.slice(0, 4)) || year > Number(valuation.date.slice(0, 4))) return false;
+    if (opening.date >= `${year}-12-31`) return false;
+    // A verified closing observation says no later movement occurred in its year.
+    return !data.investmentAnnualSummaries.some((summary) => summary.investmentId === investment.id && summary.year === year
+      && summary.closingValueObservedAt === opening.date && Math.abs(summary.closingValue - opening.value) < 0.005);
+  })) return undefined;
   const periodDays = daysBetween(opening.date, valuation.date);
   if (periodDays <= 0) return undefined;
   const movements = entries.filter((entry) => (entry.kind === "contribution" || entry.kind === "withdrawal")
@@ -238,7 +245,7 @@ function initialContributionForAnnualEstimate(
       && entry.date >= yearStart
       && entry.date <= latestIncludedDate)
     .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id))[0];
-  if (!detailedInitial) return summary.contributions;
+  if (!detailedInitial || investmentMovementTotals(data, investment.id).initialCapital === null) return summary.contributions;
   return Math.min(detailedInitial.amount, summary.contributions);
 }
 

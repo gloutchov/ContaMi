@@ -53,7 +53,7 @@ ContaMì/
 │   │   ├── accounts.ts                # saldi di conti/Casse, compatibilità metodi e trasferimenti interni
 │   │   ├── catalogDefaults.ts          # tipi investimento e tasse iniziali / default investment and tax types
 │   │   ├── catalogUsage.ts             # conteggio riferimenti per cataloghi / catalog usage counts
-│   │   ├── annualHistory.ts            # consuntivi annuali dettagliati per immobili, investimenti e veicoli
+│   │   ├── annualHistory.ts            # consuntivi annuali dettagliati, senza anni fittizi per i mezzi dismessi
 │   │   ├── assetReturns.ts              # Modified Dietz, rendimento locativo, copertura e portafogli aggregati puri
 │   │   ├── assetReport.ts               # calcoli condivisi dei report investimenti e pensioni
 │   │   ├── commands.ts                 # comandi validati, inclusi bundle atomici per condivisione, ISIN e quote
@@ -82,8 +82,8 @@ ContaMì/
 │   │   ├── vehicleCosts.ts             # costo d’uso/complessivo puro, acquisto pagato e copertura
 │   │   ├── vehicleEntries.ts           # conferma delle registrazioni, lettura precedente, percorrenza e litri suggeriti
 │   │   ├── vehicleInstallments.ts      # unicità, ciclo di vita e protezione dello storico dei finanziamenti auto
-│   │   ├── migrations.ts               # migrazione workbook v1–v17 → v18, incluse tabelle condominiali
-│   │   ├── models.ts                   # schema Zod v16 e modello finanziario
+│   │   ├── migrations.ts               # migrazione workbook v1–v18 → v19, inclusi dettagli storici investimenti
+│   │   ├── models.ts                   # schema Zod v19 e modello finanziario, storici investimenti separati
 │   │   ├── uuidRepair.ts               # unicità UUID e riallineamento conservativo dei collegamenti
 │   │   ├── yearBoundary.ts             # perimetro data di addebito e mesi visibili
 │   │   ├── futurePostings.ts            # movimenti futuri e riferimenti da mantenere
@@ -107,7 +107,7 @@ ContaMì/
 │   │       ├── XlsxZipPreflight.ts      # parser preventivo ZIP a lettura limitata e policy condivise
 │   │       ├── XlsxWorkbookPreflight.ts # limiti e contenuto ammesso del workbook autorevole
 │   │       ├── XlsxImportPreflight.ts   # policy ZIP più stretta per i template compilati
-│   │       └── workbookSchema.ts       # fogli, colonne e versione schema
+│   │       └── workbookSchema.ts       # fogli, colonne/schema, Investment Detail History separato da Investment History
 │   ├── main/
 │   │   ├── index.ts                    # processo privilegiato Electron e hardening
 │   │   ├── ipc/registerIpc.ts          # allowlist IPC e validazione confini
@@ -128,6 +128,7 @@ ContaMì/
 │   │   │   ├── OperationFeedbackContext.ts # stato operazioni ed errori sanitizzati nelle modali
 │   │   │   ├── EntryFilters.tsx        # filtri condivisi descrizione/mese con reset accessibile
 │   │   │   ├── HistoryChart.tsx        # grafici SVG responsive, gap configurabili, media e tooltip sopra/overlay, senza style
+│   │   │   ├── RentalCashFlowBars.tsx  # colonne locazioni affiancate, scala comune, colori uscite relativi, non applicati alle entrate
 │   │   │   ├── ReturnChart.tsx         # rendimenti mensili/annuali, linea continua, media e dettaglio componenti
 │   │   │   ├── AnnualReturnComparisonChart.tsx # confronto annuale multi-serie per tipologia
 │   │   │   ├── ImportPreviewDialog.tsx # riepilogo, diagnostica e conferma accessibile

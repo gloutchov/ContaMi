@@ -4,16 +4,17 @@ import { createAnnualSummary, createEmptyFinanceData } from "./finance";
 import {
   createInvestmentAnnualSummaries,
   createPropertyAnnualSummaries,
-  createVehicleAnnualSummaries,
+  vehicleAnnualSummariesAfterRollover,
   propertyAnnualSummariesWithLateIncome,
 } from "./annualHistory";
 import { investmentReturnSeries } from "./assetReturns";
-import { investmentUnitBalance, isInvestmentCorrectionKind, ROLLOVER_OPENING_VALUATION_DESCRIPTION } from "./investments";
+import { confirmedInvestmentEntries, isInvestmentCorrectionKind, ROLLOVER_OPENING_VALUATION_DESCRIPTION } from "./investments";
 import { recurrenceAnchorDay, syncRecurringLink, syncRecurringTransactions, upsertTransactionWithLinks } from "./linkedRecords";
 import type { FinanceData, InvestmentEntry, PropertyEntry, RecurringItem } from "./models";
 import { confirmedSharedExpenses } from "./sharedExpenses";
 import { activeYearEnd, financeDataThroughYearEnd } from "./yearBoundary";
 import { futurePostingReferences, futurePostingRows } from "./futurePostings";
+import { financedVehicleIds } from "./vehicleCosts";
 
 function latestEntry<T extends PropertyEntry | InvestmentEntry>(entries: T[], id: string, foreignKey: "propertyId" | "investmentId"): T | undefined {
   return entries
@@ -65,7 +66,9 @@ export function createRolloverFinanceData(current: FinanceData, nextYear = curre
   });
   next.properties = structuredClone(current.properties.filter((item) => item.active || required.propertyIds.has(item.id)));
   next.investments = structuredClone(current.investments.filter((item) => item.active || required.investmentIds.has(item.id)));
-  next.vehicles = structuredClone(current.vehicles.filter((item) => item.active || required.vehicleIds.has(item.id)));
+  // Retired vehicles remain in the historical registry with their original identity and metadata.
+  // The active-only set below still controls recurring plans.
+  next.vehicles = structuredClone(current.vehicles);
   const nextVehicleIds = new Set(next.vehicles.filter((item) => item.active).map((item) => item.id));
   const recurrenceAnchors = new Map(current.recurringItems.map((item) => [item.id, recurrenceAnchorDay(current, item)]));
   const shouldRegenerate = (item: RecurringItem) => item.active
@@ -134,25 +137,30 @@ export function createRolloverFinanceData(current: FinanceData, nextYear = curre
     };
   });
   next.investmentAnnualSummaries = [...structuredClone(current.investmentAnnualSummaries), ...currentInvestmentSummaries];
-  next.vehicleAnnualSummaries = [...structuredClone(current.vehicleAnnualSummaries), ...createVehicleAnnualSummaries(closing)];
+  next.vehicleAnnualSummaries = vehicleAnnualSummariesAfterRollover(closing);
+  // A legacy vehicle may be known as financed only through its old plan. Preserve
+  // that classification if its evidence would otherwise disappear; never infer
+  // a price, paid installment or down payment, or copy obsolete schedules.
+  const sourceFinancedVehicleIds = financedVehicleIds(current);
+  const carriedFinancedVehicleIds = financedVehicleIds(next);
+  for (const vehicle of next.vehicles) {
+    if (vehicle.purchasePaymentMode === undefined && sourceFinancedVehicleIds.has(vehicle.id)
+      && !carriedFinancedVehicleIds.has(vehicle.id)) vehicle.purchasePaymentMode = "financed";
+  }
   for (const property of next.properties.filter((item) => item.active)) {
     const entry = latestEntry(closing.propertyEntries, property.id, "propertyId");
     if (entry && !future.propertyEntries.some((item) => item.propertyId === property.id && item.date === yearStart && item.kind === "valuation")) next.propertyEntries.push({ ...structuredClone(entry), id: randomUUID(), date: `${nextYear}-01-01`, description: ROLLOVER_OPENING_VALUATION_DESCRIPTION });
   }
-  for (const investment of next.investments.filter((item) => item.active)) {
-    const entry = latestEntry(closing.investmentEntries.filter((candidate) => candidate.kind === "valuation"
-      || candidate.kind === "contribution" || candidate.kind === "withdrawal"), investment.id, "investmentId");
-    if (entry && !future.investmentEntries.some((item) => item.investmentId === investment.id && item.date === yearStart && item.kind === "valuation")) next.investmentEntries.push({ ...structuredClone(entry), id: randomUUID(), date: `${nextYear}-01-01`, description: ROLLOVER_OPENING_VALUATION_DESCRIPTION });
-    const quantity = investmentUnitBalance(closing, investment.id);
-    if (quantity !== undefined && !future.investmentEntries.some((item) => item.investmentId === investment.id && item.date === yearStart && item.kind === "unit_snapshot")) next.investmentEntries.push({
-      id: randomUUID(), investmentId: investment.id, date: `${nextYear}-01-01`, kind: "unit_snapshot",
-      amount: 0, quantity, description: "Opening unit balance / Saldo iniziale quote", notes: "",
-    });
-  }
+  // Archive actual dated detail for retained positions, not historical cash postings.
+  // Legacy opening snapshots remain only as originally recorded; no new fictitious valuation or unit snapshot.
   const nextInvestmentIds = new Set(next.investments.map((item) => item.id));
-  next.investmentEntries.push(...structuredClone(closing.investmentEntries.filter((entry) => (
-    nextInvestmentIds.has(entry.investmentId) && isInvestmentCorrectionKind(entry.kind)
-  ))));
+  const retainedInvestmentEntries = confirmedInvestmentEntries(closing)
+    .filter((entry) => nextInvestmentIds.has(entry.investmentId));
+  next.investmentHistoricalEntries = retainedInvestmentEntries
+    .filter((entry) => !isInvestmentCorrectionKind(entry.kind))
+    .map((entry) => ({ ...structuredClone(entry), transactionId: undefined, accountId: undefined }));
+  // Manual corrections remain editable in the new workbook and never create linked cash transactions.
+  next.investmentEntries.push(...structuredClone(retainedInvestmentEntries.filter((entry) => isInvestmentCorrectionKind(entry.kind))));
   // No confirmed posting may disappear or change date/amount when schedules are regenerated.
   const carried = new Map(next.transactions.map((item) => [item.id, item]));
   for (const transaction of future.transactions) {

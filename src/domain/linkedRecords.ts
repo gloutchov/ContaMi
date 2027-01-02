@@ -624,6 +624,7 @@ export function deleteLinkedEntity(data: FinanceData, entity: string, id: string
     const transactionIds = data.transactions.filter((item) => (item.investmentId && ids.has(item.investmentId)) || (item.investmentEntryId && entryIds.has(item.investmentEntryId))).map((item) => item.id);
     transactionIds.forEach((transactionId) => deleteLinkedEntity(data, "transaction", transactionId));
     data.investmentEntries = data.investmentEntries.filter((item) => !ids.has(item.investmentId));
+    data.investmentHistoricalEntries = data.investmentHistoricalEntries.filter((item) => !ids.has(item.investmentId));
     const recurringIds = new Set(data.recurringItems.filter((item) => item.investmentId && ids.has(item.investmentId)).map((item) => item.id));
     data.recurringItems = data.recurringItems.filter((item) => !item.investmentId || !ids.has(item.investmentId));
     data.recurringRateChanges = data.recurringRateChanges.filter((item) => !recurringIds.has(item.recurringId));

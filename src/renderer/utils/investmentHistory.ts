@@ -1,4 +1,5 @@
 export {
+  investmentHistoryHasMixedCurrencies,
   investmentValueHistory,
   investmentValueTimeline,
   type InvestmentHistoryPoint,

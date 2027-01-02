@@ -153,7 +153,10 @@ export function VehicleEntryForm({ data, value, initialVehicleId, onClose, onSav
   const existingSharedExpense = existingTransaction
     ? data.sharedExpenses.find((item) => item.id === existingTransaction.sharedExpenseId || item.transactionId === existingTransaction.id)
     : undefined;
-  const initialVehicle = value?.vehicleId ?? initialVehicleId ?? data.vehicles.find((item) => item.active)?.id ?? "";
+  const selectableVehicles = data.vehicles.filter((item) => item.active || item.id === value?.vehicleId);
+  const initialVehicle = value?.vehicleId
+    ?? (selectableVehicles.some((item) => item.id === initialVehicleId) ? initialVehicleId : undefined)
+    ?? selectableVehicles[0]?.id ?? "";
   const initialDate = value?.date ?? todayIso();
   const initialPreviousOdometer = previousVehicleOdometer(data, initialVehicle, initialDate, value?.id);
   const initialDistance = calculateVehicleDistance(value?.odometerKm, initialPreviousOdometer);
@@ -194,7 +197,7 @@ export function VehicleEntryForm({ data, value, initialVehicleId, onClose, onSav
     && previousOdometerKm !== undefined
     && odometerValue < previousOdometerKm;
 
-  const valid = Boolean(vehicleId && description.trim() && Number(amount || 0) >= 0 && (kind === "valuation" || (categoryId && paymentMethodId && accountId)) && (kind !== "fuel" || Number(fuelLiters) > 0) && (!shared || (kind !== "valuation" && Number(amount) > 0)));
+  const valid = Boolean(selectableVehicles.some((item) => item.id === vehicleId) && description.trim() && Number(amount || 0) >= 0 && (kind === "valuation" || (categoryId && paymentMethodId && accountId)) && (kind !== "fuel" || Number(fuelLiters) > 0) && (!shared || (kind !== "valuation" && Number(amount) > 0)));
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if (!valid) return;
     const entry: VehicleEntry = {
@@ -218,7 +221,7 @@ export function VehicleEntryForm({ data, value, initialVehicleId, onClose, onSav
     }, onClose);
   };
   return <Modal title={value ? t("editVehicleEntry") : t("newVehicleEntry")} onClose={onClose} onSubmit={submit} submitDisabled={!valid}>
-    <Field label={t("vehicle")}><select required value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>{data.vehicles.filter((item) => item.active || item.id === vehicleId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+    <Field label={t("vehicle")}><select required value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>{selectableVehicles.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
     <Field label={t("date")}><input required type="date" value={date} onChange={(event) => setDate(event.target.value)} /></Field>
     <Field label={t("type")}><select value={kind} onChange={(event) => { const nextKind = event.target.value as VehicleEntry["kind"]; setKind(nextKind); if (nextKind === "valuation") setShared(false); }}>{entryKinds.map((item) => <option key={item} value={item}>{t(item)}</option>)}</select></Field>
     <Field label={t("amount")}><input type="number" min="0" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} /></Field>

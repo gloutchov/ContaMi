@@ -115,8 +115,8 @@ describe("investment and private-pension classification", () => {
     });
 
     expect(investmentMovementTotals(data, investmentId)).toEqual({
-      initialCapital: 1_000,
-      subsequentContributions: 500,
+      initialCapital: null,
+      subsequentContributions: null,
       liquidations: 230,
       balance: 1_270,
     });

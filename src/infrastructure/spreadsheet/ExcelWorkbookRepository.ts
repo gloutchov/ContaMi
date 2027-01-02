@@ -160,6 +160,7 @@ function addSchemaSheet(workbook: ExcelJS.Workbook): void {
     "Vehicle Entries": ["Rifornimenti, rate, bollo, assicurazione, pneumatici, manutenzione e riparazioni.", "Fuel, installments, road tax, insurance, tyres, maintenance and repairs."],
     "Annual Summaries": ["Consuntivi degli anni archiviati.", "Archived annual summaries."],
     "Property History": ["Consuntivi annuali per immobile, inclusi consumi, utenze, telefono/internet, condominio e valore commerciale.", "Annual property actuals, including utility consumption, utilities, phone/internet, condominium fees, and commercial value."],
+    "Investment Detail History": ["Dettagli storici immutabili, senza legami a movimenti di cassa correnti.", "Read-only historical details, independent of current cash postings."],
     "Investment History": ["Valori e movimenti annuali per investimento e comparto pensione.", "Annual values and movements for each investment and pension compartment."],
     "Vehicle History": ["Consuntivi annuali per il confronto tra automobili.", "Annual actuals for comparing vehicles."],
   };

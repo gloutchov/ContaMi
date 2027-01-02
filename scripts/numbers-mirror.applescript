@@ -25,7 +25,7 @@ on run argv
         error errorMessage number errorNumber
       end try
       close savedDocument saving no
-      if sheetNames does not contain "Overview" or sheetNames does not contain "Transactions" then error "ContaMi could not verify the Numbers copy"
+      if sheetNames does not contain "Overview" or sheetNames does not contain "Transactions" or sheetNames does not contain "Investment Detail History" or sheetNames does not contain "Investment History" or sheetNames does not contain "Vehicle History" then error "ContaMi could not verify the Numbers copy"
     end if
   end tell
 end run
