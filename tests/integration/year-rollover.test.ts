@@ -7,6 +7,9 @@ import ExcelJS from "exceljs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyFinanceCommand, createAnnualSummary, createEmptyFinanceData } from "../../src/domain/finance";
 import type { FinanceData } from "../../src/domain/models";
+import { investmentMovementTotals, investmentUnitBalance } from "../../src/domain/investments";
+import { investmentValueTimeline } from "../../src/domain/investmentHistory";
+import { vehicleCostComparison } from "../../src/renderer/utils/vehicleHistory";
 import { SettingsService } from "../../src/infrastructure/settings/SettingsService";
 import { ExcelWorkbookRepository } from "../../src/infrastructure/spreadsheet/ExcelWorkbookRepository";
 import { NumbersMirrorService } from "../../src/infrastructure/spreadsheet/NumbersMirrorService";
@@ -148,6 +151,87 @@ describe("safe year rollover", () => {
     expect((await test.settings.get()).workbookPath).toBe(test.target);
     await expect(test.service.rollover()).rejects.toThrow("ROLLOVER_DESTINATION_EXISTS");
     expect((await test.service.snapshot()).data.meta.activeYear).toBe(2027);
+  });
+
+  it("repeats rollover to a fresh filename, retaining retirement and investment detail without duplicate postings", async () => {
+    const investmentId = crypto.randomUUID();
+    const closedInvestmentId = crypto.randomUUID();
+    const retiredVehicleId = crypto.randomUUID();
+    const futureCardId = crypto.randomUUID();
+    const test = await setup("excel", true, (data) => {
+      data.accounts[0]!.openingBalance = 5_000;
+      data = applyFinanceCommand(data, { type: "addInvestment", value: {
+        id: investmentId, name: "Synthetic open fund", kind: "fund", provider: "", currency: "EUR",
+        active: true, openedAt: "2026-01-01", notes: "",
+      } });
+      const categoryId = data.categories.find((item) => item.nameIt === "Investimenti")!.id;
+      for (const [date, kind, amount, quantity] of [
+        ["2026-01-10", "contribution", 1000, 100],
+        ["2026-04-10", "contribution", 200, 20],
+        ["2026-08-10", "withdrawal", 100, 10],
+      ] as const) data = applyFinanceCommand(data, { type: "addInvestmentEntry", value: {
+        id: crypto.randomUUID(), investmentId, date, kind, amount, quantity,
+        description: "Synthetic historical movement", categoryId, paymentMethodId: data.paymentMethods[0]!.id,
+        accountId: data.accounts[0]!.id, notes: "",
+      } });
+      for (const [date, amount] of [["2026-06-30", 1300], ["2026-12-20", 1250]] as const) {
+        data = applyFinanceCommand(data, { type: "addInvestmentEntry", value: {
+          id: crypto.randomUUID(), investmentId, date, kind: "valuation", amount,
+          description: "Synthetic historical valuation", notes: "",
+        } });
+      }
+      data.investments.push({ id: closedInvestmentId, name: "Synthetic closed fund", kind: "fund", provider: "", currency: "EUR",
+        active: false, openedAt: "2026-01-01", closedAt: "2026-11-30", notes: "" });
+      data.vehicles.push({ id: retiredVehicleId, name: "Synthetic retired car", manufacturer: "Example", model: "Old",
+        active: false, fuelType: "petrol", purchaseDate: "2020-01-01", disposalDate: "2026-11-30", purchasePrice: 10000,
+        purchasePaymentMode: "cash", notes: "" });
+      data.vehicleEntries.push({ id: crypto.randomUUID(), vehicleId: retiredVehicleId, date: "2026-09-10", kind: "fuel",
+        amount: 100, distanceKm: 500, odometerKm: 10000, description: "Synthetic fuel", notes: "" });
+      return applyFinanceCommand(data, { type: "addTransaction", value: {
+        id: futureCardId, date: "2027-01-15", description: "Synthetic December card purchase", kind: "expense", amount: 70,
+        accountId: data.accounts[0]!.id, categoryId: data.categories.find((item) => item.kind === "expense")!.id,
+        paymentMethodId: data.paymentMethods.find((item) => item.kind === "card")!.id, currency: "EUR", notes: "",
+        planned: false, shared: false, createdAt: "2026-12-20T12:00:00.000Z", updatedAt: "2026-12-20T12:00:00.000Z",
+      } });
+    });
+    const sourceHash = await hash(test.source);
+    // The existing 2027 file must survive even if the user picks it by mistake.
+    await test.repository.save(test.target, createEmptyFinanceData(2027));
+    const priorTargetHash = await hash(test.target);
+    await expect(test.service.rollover()).rejects.toThrow("ROLLOVER_DESTINATION_EXISTS");
+    expect(await hash(test.target)).toBe(priorTargetHash);
+    expect(await hash(test.source)).toBe(sourceHash);
+    const newTarget = path.join(test.directory, "Bilancio-2027-new.xlsx");
+    test.choose(newTarget);
+    await expect(test.service.rollover()).resolves.toMatchObject({ year: 2027 });
+    const restored = await test.repository.load(newTarget);
+    expect(restored.accounts[0]!.openingBalance).toBe(4040);
+    expect(restored.transactions.filter((item) => !item.planned).map((item) => item.id)).toEqual([futureCardId]);
+    expect(restored.investments.some((item) => item.id === closedInvestmentId)).toBe(false);
+    expect(restored.vehicles.find((item) => item.id === retiredVehicleId)).toMatchObject({ active: false, purchasePrice: 10000 });
+    expect(vehicleCostComparison(restored)).toEqual([expect.objectContaining({ vehicleId: retiredVehicleId, costPerKm: 0.2, distanceKm: 500 })]);
+    expect(investmentMovementTotals(restored, investmentId)).toMatchObject({ initialCapital: 1000, subsequentContributions: 200, liquidations: 100, balance: 1100 });
+    expect(investmentUnitBalance(restored, investmentId)).toBe(110);
+    expect(investmentValueTimeline(restored, investmentId)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ date: "2026-06-30", closingValue: 1300 }),
+      expect.objectContaining({ date: "2026-12-20", closingValue: 1250 }),
+    ]));
+    expect(await test.service.snapshot()).toMatchObject({ data: restored });
+    expect(await hash(test.target)).toBe(priorTargetHash);
+    expect(await hash(test.source)).toBe(sourceHash);
+    const nextHash = await hash(newTarget);
+    const target2028 = path.join(test.directory, "Bilancio-2028.xlsx");
+    test.choose(target2028);
+    await expect(test.service.rollover()).resolves.toMatchObject({ year: 2028 });
+    const restored2028 = await test.repository.load(target2028);
+    expect(restored2028.accounts[0]!.openingBalance).toBe(3970);
+    expect(restored2028.transactions.filter((item) => !item.planned)).toHaveLength(0);
+    expect(investmentMovementTotals(restored2028, investmentId)).toMatchObject({ initialCapital: 1000, subsequentContributions: 200, liquidations: 100, balance: 1100 });
+    expect(investmentUnitBalance(restored2028, investmentId)).toBe(110);
+    expect(vehicleCostComparison(restored2028)).toEqual([expect.objectContaining({ vehicleId: retiredVehicleId, costPerKm: 0.2, distanceKm: 500 })]);
+    expect(await hash(newTarget)).toBe(nextHash);
+    expect(await hash(test.target)).toBe(priorTargetHash);
+    expect(await hash(test.source)).toBe(sourceHash);
   });
 
   it.each(["excel", "numbers"] as const)("reconciles an actual XLSX round trip in %s mode (Numbers adapter simulated)", async (format) => {
