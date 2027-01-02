@@ -13,6 +13,7 @@ export const UUID_COLLECTION_KEYS = [
   "propertyHeatingReadings",
   "investments",
   "investmentEntries",
+  "investmentHistoricalEntries",
   "recurringItems",
   "recurringRateChanges",
   "sharedExpenses",

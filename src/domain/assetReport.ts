@@ -2,7 +2,7 @@ import { investmentPortfolioReturnSeries, investmentReturnSeries, type ReturnCov
 import { investmentValueTimeline, type InvestmentTimelinePoint } from "./investmentHistory";
 import {
   addInvestmentMovementTotals, confirmedInvestmentEntries, investmentChildren, investmentMovementEvents,
-  investmentMovementTotals, investmentPositionResult,
+  investmentMovementTotals, investmentPositionResult, isRolloverOpeningValuation,
   latestInvestmentValue, pensionInvestmentIds, pensionPlans, regularInvestments, type InvestmentMovementTotals,
 } from "./investments";
 import type { FinanceData, Investment, InvestmentEntry } from "./models";
@@ -120,7 +120,7 @@ function currencyPeriods(
     events: investmentMovementEvents(data, leaf.id),
     valuations: [
       ...data.investmentAnnualSummaries.filter((item) => item.investmentId === leaf.id && item.closingValueObservedAt).map((item) => ({ date: item.closingValueObservedAt! })),
-      ...confirmedInvestmentEntries(data, leaf.id).filter((item) => item.kind === "valuation").map((item) => ({ date: item.date })),
+      ...confirmedInvestmentEntries(data, leaf.id).filter((item) => item.kind === "valuation" && !isRolloverOpeningValuation(item)).map((item) => ({ date: item.date })),
     ].sort((left, right) => left.date.localeCompare(right.date)),
   }));
   const series = leaves.length === 1
@@ -157,7 +157,7 @@ function currencyPeriods(
 function reportMovements(data: FinanceData, leaves: readonly Investment[], scope: AssetReportScope, asOf: string) {
   const all = leaves.flatMap((leaf) => confirmedInvestmentEntries(data, leaf.id)
     .filter((entry) => entry.date <= asOf && (scope === "lifetime" || entry.date.startsWith(String(data.meta.activeYear))))
-    .filter((entry) => entry.kind !== "unit_snapshot")
+    .filter((entry) => entry.kind !== "unit_snapshot" && !isRolloverOpeningValuation(entry))
     .map((entry) => ({ date: entry.date, position: leaf.name, kind: entry.kind, amount: entry.amount, description: entry.description })));
   all.sort((left, right) => left.date.localeCompare(right.date) || left.position.localeCompare(right.position) || left.kind.localeCompare(right.kind));
   return { movements: all.slice(0, INVESTMENT_REPORT_DETAIL_LIMIT), movementCount: all.length, movementsTruncated: all.length > INVESTMENT_REPORT_DETAIL_LIMIT };

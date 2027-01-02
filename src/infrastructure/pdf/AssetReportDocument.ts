@@ -77,7 +77,7 @@ export function buildAssetReportHtml(report: AssetReport, language: Language, la
   const period = report.scope === "current-year" ? `${labels.investmentReportCurrentYear} ${report.activeYear}` : labels.investmentReportLifetime;
   const card = (title: string, value: string) => `<div class="card"><span>${escapeHtml(title)}</span><strong>${escapeHtml(value)}</strong></div>`;
   const currencySection = (section: AssetReportCurrency) => {
-    const amount = (value: number) => money(value, section.currency);
+    const amount = (value: number | null) => value === null ? labels.investmentReportMissing : money(value, section.currency);
     const summary = `<div class="cards">${card(labels.investmentReportInitialCapital, amount(section.totals.initialCapital))}${card(labels.investmentReportContributions, amount(section.totals.subsequentContributions))}${card(labels.investmentReportWithdrawals, amount(section.totals.liquidations))}${card(labels.investmentReportNetCapital, amount(section.totals.balance))}${card(labels.investmentReportValue, amount(section.value))}${card(labels.investmentReportOverallResult, amount(section.result))}${card(labels.investmentReportOverallRate, section.resultRate === undefined ? "-" : percent(section.resultRate))}</div>`;
     const rows = section.periods.map((item) => {
       const observed = item.firstValuationAt && item.lastValuationAt

@@ -10,6 +10,9 @@ export function EntryFilters({
   onSearchChange,
   onMonthChange,
   summary,
+  historyScope,
+  onHistoryScopeChange,
+  additionalMonths,
 }: {
   activeYear: number;
   search: string;
@@ -17,10 +20,13 @@ export function EntryFilters({
   onSearchChange: (value: string) => void;
   onMonthChange: (value: string) => void;
   summary?: ReactNode;
+  historyScope?: "all" | "current" | "past";
+  onHistoryScopeChange?: (scope: "all" | "current" | "past") => void;
+  additionalMonths?: readonly string[];
 }) {
   const { t, language } = useI18n();
-  const months = detailEntryMonths(activeYear);
-  const hasFilters = Boolean(search || month);
+  const months = [...new Set([...(historyScope === "past" ? [] : detailEntryMonths(activeYear)), ...(additionalMonths ?? [])])].sort();
+  const hasFilters = Boolean(search || month || (historyScope && historyScope !== "all"));
 
   return <section className="detail-filters entry-filters" aria-label={t("filters")}>
     <label className="search-field">
@@ -32,6 +38,10 @@ export function EntryFilters({
         onChange={(event) => onSearchChange(event.target.value)}
       />
     </label>
+    {onHistoryScopeChange && <select aria-label={t("investmentHistoryScope")} value={historyScope} onChange={(event) => {
+      onHistoryScopeChange(event.target.value as "all" | "current" | "past");
+      onMonthChange("");
+    }}><option value="all">{t("investmentHistoryAll")}</option><option value="current">{t("investmentHistoryCurrent")}</option><option value="past">{t("investmentHistoryPast")}</option></select>}
     <select aria-label={t("month")} value={month} onChange={(event) => onMonthChange(event.target.value)}>
       <option value="">{t("allMonths")}</option>
       {months.map((item) => <option key={item} value={item}>{formatDetailMonth(item, language)}</option>)}
@@ -43,6 +53,7 @@ export function EntryFilters({
       onClick={() => {
         onSearchChange("");
         onMonthChange("");
+        onHistoryScopeChange?.("all");
       }}
     >
       <RotateCcw size={15}/>

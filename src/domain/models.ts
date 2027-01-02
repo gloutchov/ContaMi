@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { canInferOpeningInvestmentUnits, investmentUnitOpeningIndex } from "./investmentUnitOpening";
+import { canInferOpeningInvestmentUnits, investmentUnitGapBetween, investmentUnitOpeningIndex } from "./investmentUnitOpening";
 import { optionalIsinSchema } from "./isin";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected an ISO date");
@@ -17,7 +17,7 @@ const text = z.string().trim().min(1).max(240);
 const notes = z.string().trim().max(2_000).default("");
 const calendarYear = z.number().int().min(1900).max(9999);
 
-export const FINANCE_SCHEMA_VERSION = 18;
+export const FINANCE_SCHEMA_VERSION = 19;
 
 export const categorySchema = z.object({
   id,
@@ -479,6 +479,7 @@ export const financeDataSchema = z.object({
   propertyHeatingReadings: z.array(propertyHeatingReadingSchema).max(1_000_000),
   investments: z.array(investmentSchema).max(100_000),
   investmentEntries: z.array(investmentEntrySchema).max(1_000_000),
+  investmentHistoricalEntries: z.array(investmentEntrySchema).max(1_000_000),
   recurringItems: z.array(recurringItemSchema).max(100_000),
   recurringRateChanges: z.array(recurringRateChangeSchema).max(500_000),
   sharedExpenses: z.array(sharedExpenseSchema).max(1_000_000),
@@ -559,15 +560,25 @@ export const financeDataSchema = z.object({
   }
   const investments = new Set(value.investments.map((item) => item.id));
   const plannedTransactions = new Set(value.transactions.filter((item) => item.planned).map((item) => item.id));
-  const entriesByInvestment = new Map<string, Array<{ entry: InvestmentEntry; index: number }>>();
-  for (const [index, entry] of value.investmentEntries.entries()) {
+  const entriesByInvestment = new Map<string, Array<{ entry: InvestmentEntry; index: number; collection: "investmentEntries" | "investmentHistoricalEntries" }>>();
+  const liveIds = new Set(value.investmentEntries.map((entry) => entry.id));
+  const historicalIds = new Set<string>();
+  for (const [index, entry] of value.investmentHistoricalEntries.entries()) {
+    if (!investments.has(entry.investmentId) || entry.date >= `${value.meta.activeYear}-01-01`
+      || entry.transactionId || entry.accountId || entry.kind === "contribution_correction" || entry.kind === "withdrawal_correction"
+      || liveIds.has(entry.id) || historicalIds.has(entry.id)) {
+      context.addIssue({ code: "custom", message: "Archived investment detail must be unique, historical, and independent of cash postings", path: ["investmentHistoricalEntries", index] });
+    }
+    historicalIds.add(entry.id);
+  }
+  for (const collection of ["investmentEntries", "investmentHistoricalEntries"] as const) for (const [index, entry] of value[collection].entries()) {
     if (entry.kind === "unit_snapshot" && !investments.has(entry.investmentId)) {
-      context.addIssue({ code: "custom", message: "A unit snapshot needs an investment", path: ["investmentEntries", index, "investmentId"] });
+      context.addIssue({ code: "custom", message: "A unit snapshot needs an investment", path: [collection, index, "investmentId"] });
     }
     if (entry.kind !== "unit_snapshot" && entry.kind !== "contribution" && entry.kind !== "withdrawal") continue;
     if (entry.transactionId && plannedTransactions.has(entry.transactionId)) continue;
     const entries = entriesByInvestment.get(entry.investmentId) ?? [];
-    entries.push({ entry, index });
+    entries.push({ entry, index, collection });
     entriesByInvestment.set(entry.investmentId, entries);
   }
   const unitOpeningIndex = investmentUnitOpeningIndex(value);
@@ -579,16 +590,20 @@ export const financeDataSchema = z.object({
     if (!inferredOpening && !entries.some(({ entry }) => entry.kind === "unit_snapshot")) continue;
     let quantity: number | undefined = inferredOpening ? 0 : undefined;
     const snapshotDates = new Set<string>();
-    for (const { entry, index } of entries) {
+    let previousDate: string | undefined;
+    for (const { entry, index, collection } of entries) {
+      if (investmentUnitGapBetween(unitOpeningIndex, entry.investmentId, previousDate, entry.date)) quantity = undefined;
+      previousDate = entry.date;
+      if (entry.kind !== "unit_snapshot" && unitOpeningIndex.incompleteYears.get(entry.investmentId)?.has(Number(entry.date.slice(0, 4)))) quantity = undefined;
       if (entry.kind === "unit_snapshot") {
-        if (snapshotDates.has(entry.date)) context.addIssue({ code: "custom", message: "Duplicate unit snapshot date", path: ["investmentEntries", index, "date"] });
+        if (snapshotDates.has(entry.date)) context.addIssue({ code: "custom", message: "Duplicate unit snapshot date", path: [collection, index, "date"] });
         snapshotDates.add(entry.date);
         quantity = entry.quantity;
       } else if (quantity !== undefined) {
         quantity = entry.quantity === undefined ? undefined
           : quantity + (entry.kind === "contribution" ? entry.quantity : -entry.quantity);
         if (quantity !== undefined && quantity < -0.000_000_01) {
-          context.addIssue({ code: "custom", message: "Unit quantity cannot be negative", path: ["investmentEntries", index, "quantity"] });
+          context.addIssue({ code: "custom", message: "Unit quantity cannot be negative", path: [collection, index, "quantity"] });
         }
       }
     }

@@ -12,6 +12,7 @@ export function catalogUsageCount(data: FinanceData, kind: CatalogUsageKind, id:
   return count(data.transactions)
     + count(data.propertyEntries)
     + count(data.investmentEntries)
+    + count(data.investmentHistoricalEntries)
     + count(data.recurringItems)
     + count(data.sharedExpenses)
     + count(data.vehicleEntries)

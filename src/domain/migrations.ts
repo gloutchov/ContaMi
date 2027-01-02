@@ -179,9 +179,10 @@ export function migrateFinanceData(rawValue: unknown): FinanceData {
       const { year, ...reading } = item;
       return { ...reading, periodStart: `${year}-01-01`, periodEnd: `${year}-12-31` };
     });
-  } else {
+  } else if (version < 17) {
     raw.propertyHeatingReadings = [];
   }
+  raw.investmentHistoricalEntries = [];
   if (version >= 14) {
     meta.schemaVersion = FINANCE_SCHEMA_VERSION;
     return financeDataSchema.parse(raw);

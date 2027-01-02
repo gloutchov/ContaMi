@@ -8,7 +8,7 @@ import {
   propertyAnnualSummariesWithLateIncome,
 } from "./annualHistory";
 import { investmentReturnSeries } from "./assetReturns";
-import { investmentUnitBalance, isInvestmentCorrectionKind, ROLLOVER_OPENING_VALUATION_DESCRIPTION } from "./investments";
+import { confirmedInvestmentEntries, isInvestmentCorrectionKind, ROLLOVER_OPENING_VALUATION_DESCRIPTION } from "./investments";
 import { recurrenceAnchorDay, syncRecurringLink, syncRecurringTransactions, upsertTransactionWithLinks } from "./linkedRecords";
 import type { FinanceData, InvestmentEntry, PropertyEntry, RecurringItem } from "./models";
 import { confirmedSharedExpenses } from "./sharedExpenses";
@@ -151,20 +151,16 @@ export function createRolloverFinanceData(current: FinanceData, nextYear = curre
     const entry = latestEntry(closing.propertyEntries, property.id, "propertyId");
     if (entry && !future.propertyEntries.some((item) => item.propertyId === property.id && item.date === yearStart && item.kind === "valuation")) next.propertyEntries.push({ ...structuredClone(entry), id: randomUUID(), date: `${nextYear}-01-01`, description: ROLLOVER_OPENING_VALUATION_DESCRIPTION });
   }
-  for (const investment of next.investments.filter((item) => item.active)) {
-    const entry = latestEntry(closing.investmentEntries.filter((candidate) => candidate.kind === "valuation"
-      || candidate.kind === "contribution" || candidate.kind === "withdrawal"), investment.id, "investmentId");
-    if (entry && !future.investmentEntries.some((item) => item.investmentId === investment.id && item.date === yearStart && item.kind === "valuation")) next.investmentEntries.push({ ...structuredClone(entry), id: randomUUID(), date: `${nextYear}-01-01`, description: ROLLOVER_OPENING_VALUATION_DESCRIPTION });
-    const quantity = investmentUnitBalance(closing, investment.id);
-    if (quantity !== undefined && !future.investmentEntries.some((item) => item.investmentId === investment.id && item.date === yearStart && item.kind === "unit_snapshot")) next.investmentEntries.push({
-      id: randomUUID(), investmentId: investment.id, date: `${nextYear}-01-01`, kind: "unit_snapshot",
-      amount: 0, quantity, description: "Opening unit balance / Saldo iniziale quote", notes: "",
-    });
-  }
+  // Archive actual dated detail for retained positions, not historical cash postings.
+  // Legacy opening snapshots remain only as originally recorded; no new fictitious valuation or unit snapshot.
   const nextInvestmentIds = new Set(next.investments.map((item) => item.id));
-  next.investmentEntries.push(...structuredClone(closing.investmentEntries.filter((entry) => (
-    nextInvestmentIds.has(entry.investmentId) && isInvestmentCorrectionKind(entry.kind)
-  ))));
+  const retainedInvestmentEntries = confirmedInvestmentEntries(closing)
+    .filter((entry) => nextInvestmentIds.has(entry.investmentId));
+  next.investmentHistoricalEntries = retainedInvestmentEntries
+    .filter((entry) => !isInvestmentCorrectionKind(entry.kind))
+    .map((entry) => ({ ...structuredClone(entry), transactionId: undefined, accountId: undefined }));
+  // Manual corrections remain editable in the new workbook and never create linked cash transactions.
+  next.investmentEntries.push(...structuredClone(retainedInvestmentEntries.filter((entry) => isInvestmentCorrectionKind(entry.kind))));
   // No confirmed posting may disappear or change date/amount when schedules are regenerated.
   const carried = new Map(next.transactions.map((item) => [item.id, item]));
   for (const transaction of future.transactions) {

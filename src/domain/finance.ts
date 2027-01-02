@@ -62,7 +62,7 @@ export function createEmptyFinanceData(year = new Date().getFullYear()): Finance
     investmentTypes: structuredClone(DEFAULT_INVESTMENT_TYPES),
     taxTypes: structuredClone(DEFAULT_TAX_TYPES),
     accounts: [], transactions: [], properties: [], propertyEntries: [], propertyWaterReadings: [], propertyHeatingReadings: [],
-    investments: [], investmentEntries: [],
+    investments: [], investmentEntries: [], investmentHistoricalEntries: [],
     recurringItems: [], recurringRateChanges: [], sharedExpenses: [], vehicles: [], vehicleEntries: [], annualSummaries: [],
     propertyAnnualSummaries: [], investmentAnnualSummaries: [], vehicleAnnualSummaries: [],
   });

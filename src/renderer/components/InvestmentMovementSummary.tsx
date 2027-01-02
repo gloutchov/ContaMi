@@ -10,8 +10,8 @@ export function InvestmentMovementKpis({ totals, currency = "EUR" }: {
 }) {
   const { t, language } = useI18n();
   return <>
-    <KpiCard label={t("initialInvestedCapital")} value={formatCurrency(totals.initialCapital, language, currency)} icon={CircleDollarSign} tone="blue" />
-    <KpiCard label={t("subsequentContributions")} value={formatCurrency(totals.subsequentContributions, language, currency)} icon={ArrowUpRight} tone="mint" />
+    <KpiCard label={t("initialInvestedCapital")} value={totals.initialCapital === null ? t("investmentHistoryUnknown") : formatCurrency(totals.initialCapital, language, currency)} icon={CircleDollarSign} tone="blue" />
+    <KpiCard label={t("subsequentContributions")} value={totals.subsequentContributions === null ? t("investmentHistoryUnknown") : formatCurrency(totals.subsequentContributions, language, currency)} icon={ArrowUpRight} tone="mint" />
     <KpiCard label={t("totalLiquidations")} value={formatCurrency(totals.liquidations, language, currency)} icon={ArrowDownRight} tone="coral" />
     <KpiCard label={t("investedLiquidatedBalance")} value={formatCurrency(totals.balance, language, currency)} icon={Scale} tone="gold" />
   </>;
@@ -25,8 +25,8 @@ export function InvestmentMovementFacts({ totals, currency = "EUR", result, unit
 }) {
   const { t, language } = useI18n();
   return <div className="investment-movement-facts">
-    <span><small>{t("initialInvestedCapital")}</small><strong>{formatCurrency(totals.initialCapital, language, currency)}</strong></span>
-    <span><small>{t("subsequentContributions")}</small><strong>{formatCurrency(totals.subsequentContributions, language, currency)}</strong></span>
+    <span><small>{t("initialInvestedCapital")}</small><strong>{totals.initialCapital === null ? t("investmentHistoryUnknown") : formatCurrency(totals.initialCapital, language, currency)}</strong></span>
+    <span><small>{t("subsequentContributions")}</small><strong>{totals.subsequentContributions === null ? t("investmentHistoryUnknown") : formatCurrency(totals.subsequentContributions, language, currency)}</strong></span>
     <span><small>{t("totalLiquidations")}</small><strong>{formatCurrency(totals.liquidations, language, currency)}</strong></span>
     <span><small>{t("investedLiquidatedBalance")}</small><strong>{formatCurrency(totals.balance, language, currency)}</strong></span>
     {result && <span><small>{t("investmentTotalResult")}</small><strong>{result.amount > 0 ? "+" : ""}{formatCurrency(result.amount, language, currency)}{result.rate !== undefined ? ` (${formatPercent(result.rate, language)})` : ""}</strong></span>}

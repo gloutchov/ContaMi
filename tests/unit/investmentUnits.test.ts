@@ -151,7 +151,7 @@ describe("investment unit history", () => {
     legacy.meta.schemaVersion = 12 as 13;
     legacy.investments.push(fixture.investment);
     const migrated = migrateFinanceData(legacy);
-    expect(migrated.meta.schemaVersion).toBe(18);
+    expect(migrated.meta.schemaVersion).toBe(19);
     expect(migrated.investmentEntries).toEqual([]);
     expect(migrateFinanceData(migrated)).toEqual(migrated);
 
@@ -162,6 +162,6 @@ describe("investment unit history", () => {
     } });
     const rolled = createRolloverFinanceData(data, 2027);
     expect(investmentUnitBalance(rolled, fixture.investment.id)).toBe(7.125);
-    expect(rolled.investmentEntries.filter((entry) => entry.kind === "unit_snapshot")).toHaveLength(1);
+    expect(rolled.investmentHistoricalEntries.filter((entry) => entry.kind === "unit_snapshot")).toHaveLength(1);
   });
 });

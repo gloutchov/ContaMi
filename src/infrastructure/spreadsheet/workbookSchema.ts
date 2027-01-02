@@ -211,13 +211,21 @@ const WORKBOOK_TABLES_V17: WorkbookTableDefinition[] = WORKBOOK_TABLES_V16.flatM
     }]
   : [definition]);
 
-export const WORKBOOK_TABLES: WorkbookTableDefinition[] = WORKBOOK_TABLES_V17.map((definition) => definition.key === "propertyHeatingReadings"
+export const WORKBOOK_TABLES_V18: WorkbookTableDefinition[] = WORKBOOK_TABLES_V17.map((definition) => definition.key === "propertyHeatingReadings"
   ? {
       ...definition,
       columns: ["id", "propertyId", "periodStart", "periodEnd", "readingDate", "measurementMode", "totalCost", "involuntaryCost", "voluntaryCost"],
       dateColumns: ["periodStart", "periodEnd", "readingDate"],
     }
   : definition);
+
+export const WORKBOOK_TABLES: WorkbookTableDefinition[] = WORKBOOK_TABLES_V18.flatMap((definition) => definition.key === "investmentEntries"
+  ? [definition, {
+      key: "investmentHistoricalEntries", sheet: "Investment Detail History",
+      columns: definition.columns.filter((column) => column !== "accountId" && column !== "transactionId"),
+      dateColumns: definition.dateColumns,
+    }]
+  : [definition]);
 
 export const WORKBOOK_SCHEMA_VERSION = FINANCE_SCHEMA_VERSION;
 
@@ -227,7 +235,7 @@ const LEGACY_WORKBOOK_TABLES: Array<WorkbookTableDefinition[] | undefined> = [
   WORKBOOK_TABLES_V5, WORKBOOK_TABLES_V6, WORKBOOK_TABLES_V7, WORKBOOK_TABLES_V8,
   WORKBOOK_TABLES_V9, WORKBOOK_TABLES_V10, WORKBOOK_TABLES_V11, WORKBOOK_TABLES_V12,
   WORKBOOK_TABLES_V13, WORKBOOK_TABLES_V14, WORKBOOK_TABLES_V15, WORKBOOK_TABLES_V16,
-  WORKBOOK_TABLES_V17,
+  WORKBOOK_TABLES_V17, WORKBOOK_TABLES_V18,
 ];
 
 export function workbookTablesForVersion(version: number): WorkbookTableDefinition[] | undefined {
