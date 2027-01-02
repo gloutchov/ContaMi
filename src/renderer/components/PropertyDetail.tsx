@@ -13,6 +13,7 @@ import { EntryFilters } from "./EntryFilters";
 import { HistoryChart } from "./HistoryChart";
 import { PropertyHeatingHistory } from "./PropertyHeatingHistory";
 import { ReturnChart } from "./ReturnChart";
+import { RentalCashFlowBars } from "./RentalCashFlowBars";
 import { TrendBars } from "./TrendBars";
 
 export function PropertyDetail({
@@ -87,7 +88,7 @@ export function PropertyDetail({
     </>}
 
     {property.usage === "rental" && <>
-      <section className="detail-history-section"><h3>{t("propertyIncomeExpenseHistory")}</h3><HistoryChart ariaLabel={t("propertyIncomeExpenseHistory")} type="bar" data={cashFlowTimeline} xKey="date" xTickFormatter={(value) => formatDate(String(value), language)} series={[{ key: "income", label: t("income"), color: "#72d5b0" }, { key: "expenses", label: t("expenses"), color: "#f48572" }]} format={(value) => formatCurrency(value, language)} /></section>
+      <section className="detail-history-section"><h3>{t("propertyIncomeExpenseHistory")}</h3>{cashFlowTimeline.length ? <RentalCashFlowBars ariaLabel={t("propertyIncomeExpenseHistory")} points={cashFlowTimeline} formatDate={(value) => formatDate(value, language)} incomeLabel={t("income")} expensesLabel={t("expenses")} expenseComparisonLabel={t("rentalExpenseComparison")} unavailableLabel={t("returnUnavailable")} format={(value) => formatCurrency(value, language)} /> : <p className="empty-inline">{t("noData")}</p>}</section>
     </>}
 
     <section className="detail-history-section"><h3>{t("commercialValueHistory")}</h3><HistoryChart ariaLabel={t("commercialValueHistory")} data={valueTimeline.map((item) => ({ ...item, commercialValue: item.commercialValue * property.ownershipShare }))} xKey="date" xTickFormatter={(value) => formatDate(String(value), language)} series={[{ key: "commercialValue", label: t("commercialValue"), color: "#ffb842" }]} format={(value) => formatCurrency(value, language)} /></section>
