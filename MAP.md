@@ -128,6 +128,7 @@ ContaMì/
 │   │   │   ├── OperationFeedbackContext.ts # stato operazioni ed errori sanitizzati nelle modali
 │   │   │   ├── EntryFilters.tsx        # filtri condivisi descrizione/mese con reset accessibile
 │   │   │   ├── HistoryChart.tsx        # grafici SVG responsive, gap configurabili, media e tooltip sopra/overlay, senza style
+│   │   │   ├── RentalCashFlowBars.tsx  # colonne locazioni affiancate, scala comune, colori uscite relativi, non applicati alle entrate
 │   │   │   ├── ReturnChart.tsx         # rendimenti mensili/annuali, linea continua, media e dettaglio componenti
 │   │   │   ├── AnnualReturnComparisonChart.tsx # confronto annuale multi-serie per tipologia
 │   │   │   ├── ImportPreviewDialog.tsx # riepilogo, diagnostica e conferma accessibile

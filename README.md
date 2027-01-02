@@ -34,7 +34,7 @@ The app grew from a practical need: avoid entering one transaction in several sh
 
 I riepiloghi delle Spese condivise seguono i filtri: **Spese saldate** mostra euro e numero di spese, escludendo le previsioni. **Rate residue** conta le scadenze dell’intero piano, anche negli anni successivi; i finanziamenti Automobile mantengono il proprio stato nella scheda del mezzo. / Shared expense summaries follow the filters: **Settled expenses** shows euros and expense count, excluding forecasts. **Installments left** counts the full schedule, including later years; Vehicle financing status remains controlled by the vehicle card.
 
-I grafici compatti di costi, consumi e spese per categoria confrontano i valori della singola serie: verde minimo, arancione intermedio, rosso massimo. / Compact cost, consumption and spending-by-category charts compare each series: green minimum, orange intermediate, red maximum.
+I grafici compatti di costi, consumi e spese per categoria confrontano i valori della singola serie: verde minimo, arancione intermedio, rosso massimo. Negli immobili locati, le entrate restano distinte dalle uscite graduate su una scala comune. / Compact cost, consumption and spending-by-category charts compare each series: green minimum, orange intermediate, red maximum. Rental income is distinct from graded expenses on a shared scale.
 
 ### Report stampabili / Printable reports
 
