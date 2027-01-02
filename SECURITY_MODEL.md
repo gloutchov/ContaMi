@@ -1,6 +1,6 @@
 # ContaMì — Modello di sicurezza / Security model
 
-Versione del documento / Document version: 2027-01-02 · Applicazione / Application: 1.30.3
+Versione del documento / Document version: 2027-01-02 · Applicazione / Application: 1.31.0
 
 **Policy audit corrente — 22/11/2026:** l’eccezione temporanea per `GHSA-fc5q-39xc-vjpf` è rimossa. GitHub ha ritirato l’advisory il 18/11/2026 alle 15:38 UTC come «not a security issue». `npm run audit:ci` esegue e mostra l’audit completo, con soglia info; termina con successo solo se il report non contiene finding. `scripts/dependency-audit-policy.json` conserva soltanto `schemaVersion` 1. Qualsiasi advisory, una chiave `temporaryException` residua, un report incoerente o un errore del registry bloccano il gate. Le dichiarazioni di audit zero e di eccezioni nelle sezioni storiche descrivono le verifiche di quelle date. [Policy corrente e resoconto della rimozione](documents/dependency-maintenance.md).
 
