@@ -157,7 +157,7 @@ La stampa usa il dialogo del sistema. **Salva PDF** apre un dialogo nativo e non
 
 ## 7. Automobile
 
-Usa **Nuova automobile** per registrare nome, marca, modello, alimentazione, date e prezzi di acquisto/vendita. Le vetture dismesse restano disponibili per i confronti storici.
+Usa **Nuova automobile** per registrare nome, marca, modello, alimentazione, date e prezzi di acquisto/vendita. Le vetture dismesse restano disponibili per i confronti storici anche dopo la chiusura dell’anno, con nome, UUID e metadati conservati; non vengono riattivate e non generano nuove rate. Se lo storico deriva da un workbook già chiuso con una versione precedente che ha perso l’anagrafica, ContaMì non inventa il nome del mezzo.
 
 Nel medesimo modulo puoi attivare **Gestisci il finanziamento** e indicare importo rata, frequenza, prossima scadenza, rate residue oppure data di fine, categoria, metodo di pagamento e Conto/Cassa. Automobile e piano vengono salvati insieme: ContaMì crea una sola Ricorrenza collegata e una coppia Transazione↔registrazione Automobile di tipo **Pagamento rateale** per ogni scadenza. Le modifiche ripetute non duplicano il piano. Per cambiare l’importo futuro usa **Cambia tariffa** nella stessa sezione; la tariffa base e le rate confermate restano immutate.
 

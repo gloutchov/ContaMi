@@ -144,7 +144,7 @@ Printing uses the system dialog. **Save PDF** opens a native dialog and does not
 
 ## 7. Vehicles
 
-Use **New vehicle** to record its name, make, model, fuel type, and purchase/sale dates and prices. Disposed vehicles remain available for historical comparisons.
+Use **New vehicle** to record its name, make, model, fuel type, and purchase/sale dates and prices. Disposed vehicles remain available for historical comparisons after rollover, with names, UUIDs and metadata retained; they are not reactivated and do not generate new instalments. If a previous-version rollover already lost a vehicle record, ContaMì does not invent a vehicle name.
 
 In the same form, enable **Manage financing** and enter installment amount, frequency, next due date, remaining installments or an end date, category, payment method, and account/cash register. The vehicle and plan are saved together: ContaMì creates one linked Recurring Item and one Transaction↔Vehicle record pair classified as **Installment** for each occurrence. Repeated edits do not duplicate the plan. Use **Change rate** in the same section for future amount changes; the base rate and confirmed installments remain unchanged.
 
